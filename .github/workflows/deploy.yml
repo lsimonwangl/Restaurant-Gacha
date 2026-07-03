@@ -102,7 +102,7 @@ jobs:
         host: ${{ secrets.EC2_HOST }}
         username: ${{ secrets.EC2_USER }} # usually 'ubuntu' or 'ec2-user'
         key: ${{ secrets.EC2_SSH_KEY }}
-        source: "docker-compose.prod.yml,.env" # Copy .env too if you store it in repo (not recommended usually) or manage secrets another way
+        source: "docker-compose.prod.yml" # .env 由 EC2 上手動管理，不進 repo
         target: "~/restaurant-gacha"
         
     - name: Deploy to EC2

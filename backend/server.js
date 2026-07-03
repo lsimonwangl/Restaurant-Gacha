@@ -11,12 +11,12 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 // Middleware
-app.use(cors());
+// ponytail: 以環境變數限定 CORS origin，未設定時維持全開（開發環境）
+app.use(cors(process.env.CORS_ORIGIN ? { origin: process.env.CORS_ORIGIN.split(',') } : {}));
 app.use(express.json());
 app.use(morgan('dev'));
 
 // Routes
-const termnialRoutes = require('./routes/terminalRoutes');
 const dishRoutes = require('./routes/dishRoutes');
 const gachaRoutes = require('./routes/gachaRoutes');
 const groupRoutes = require('./routes/groupRoutes');
@@ -27,7 +27,6 @@ app.use('/api/auth', authRoutes);
 app.use('/api/dishes', dishRoutes);
 app.use('/api/groups', groupRoutes);
 app.use('/api/gacha', gachaRoutes);
-app.use('/api/terminal', termnialRoutes);
 app.use('/api/stats', statsRoutes);
 
 // Test Route
@@ -49,7 +48,7 @@ app.get('/api/test-db', async (req, res) => {
 // Global Error Handler
 app.use((err, req, res, next) => {
     console.error('Global Error Handler:', err);
-    res.status(500).json({ message: 'Server Error', error: err.message });
+    res.status(500).json({ message: 'Server Error' });
 });
 
 if (require.main === module) {
