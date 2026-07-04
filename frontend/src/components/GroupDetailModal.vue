@@ -155,7 +155,7 @@ watch(() => props.modelValue, (newVal) => {
 .glass-panel-bg {
     position: absolute;
     inset: 0;
-    background: rgba(30, 41, 59, 0.95); /* Slightly darker for modal */
+    background: rgba(26, 23, 19, 0.97); /* Slightly darker for modal */
     backdrop-filter: blur(16px);
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 16px;
@@ -201,7 +201,7 @@ watch(() => props.modelValue, (newVal) => {
   gap: 1.2rem;
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
   position: relative;
-  background: var(--card-bg, #1e293b); /* Fallback */
+  background: var(--card-bg, #1e1b16); /* Fallback */
   border: 1px solid rgba(255,255,255,0.1);
   animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
 }

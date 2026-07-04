@@ -215,7 +215,7 @@ const updateMarkers = () => {
                     <p style="margin: 0 0 8px 0; font-size: 0.9em; color: #555;">${place.vicinity}</p>
                     <div style="display: flex; gap: 5px; margin-top: 8px; flex-wrap: wrap;">
                          <button id="btn-reviews-${place.place_id}" style="width: 100%; background: #c9a55c; color: #1b1608; font-weight: 600; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 0.9rem; margin-bottom: 4px;">查看評論</button>
-                        <a href="https://www.google.com/maps/dir/?api=1&destination=${place.geometry.location.lat()},${place.geometry.location.lng()}" target="_blank" style="flex: 1; text-align: center; background: #3b82f6; color: white; padding: 6px 10px; border-radius: 4px; text-decoration: none; font-size: 0.9rem;">導航</a>
+                        <a href="https://www.google.com/maps/dir/?api=1&destination=${place.geometry.location.lat()},${place.geometry.location.lng()}" target="_blank" style="flex: 1; text-align: center; background: #7a9cc0; color: white; padding: 6px 10px; border-radius: 4px; text-decoration: none; font-size: 0.9rem;">導航</a>
                         <button id="btn-save-${place.place_id}" style="flex: 1; background: #10b981; color: white; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 0.9rem;">匯入</button>
                     </div>
                 </div>
@@ -539,7 +539,7 @@ onMounted(async () => {
                     <input type="checkbox" v-model="useDeepSearch" style="width: 16px; height: 16px;">
                     <span>地毯式搜索 (包含小店)</span>
                 </label>
-                <small style="color: #64748b; font-size: 0.75rem;">由近到遠搜尋，忽略 1.5km 限制</small>
+                <small style="color: #8a8377; font-size: 0.75rem;">由近到遠搜尋，忽略 1.5km 限制</small>
             </div>
 
             <div class="stats" v-if="!loading && (isExpanded || !isMobile)">
@@ -620,7 +620,7 @@ onMounted(async () => {
     flex-direction: column;
     gap: 0.8rem;
     backdrop-filter: blur(12px);
-    background: rgba(30, 41, 59, 0.9);
+    background: rgba(32, 28, 22, 0.9);
     border: 1px solid rgba(255, 255, 255, 0.1);
     box-shadow: 0 4px 12px rgba(0,0,0,0.3);
     min-width: 250px;
@@ -635,7 +635,7 @@ onMounted(async () => {
 
 .header-text .subtitle {
     font-size: 0.8rem;
-    color: #94a3b8;
+    color: var(--text-muted);
 }
 
 .control-group {
@@ -663,7 +663,7 @@ onMounted(async () => {
 }
 
 .stats {
-    color: #94a3b8;
+    color: var(--text-muted);
     font-size: 0.85rem;
     border-top: 1px solid rgba(255,255,255,0.1);
     padding-top: 0.5rem;
@@ -757,7 +757,7 @@ onMounted(async () => {
     width: 40px;
     height: 40px;
     border: 3px solid rgba(255,255,255,0.2);
-    border-top: 3px solid #60a5fa;
+    border-top: 3px solid #7a9cc0;
     border-radius: 50%;
     animation: spin 1s linear infinite;
     margin-bottom: 1rem;

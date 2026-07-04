@@ -22,7 +22,8 @@ const handleLogin = async () => {
 <template>
   <div class="auth-container">
     <div class="glass-panel auth-card">
-      <h2 style="text-align: center; margin-bottom: 2rem;">歡迎回來</h2>
+      <p class="kicker" style="justify-content: center; margin-bottom: 1.5rem;">Welcome Back</p>
+      <h2 style="text-align: center; margin-bottom: 2.5rem; font-size: 2rem;">歡迎回來</h2>
       
       <form @submit.prevent="handleLogin">
         <div class="form-group">
@@ -61,8 +62,15 @@ const handleLogin = async () => {
 
 .auth-card {
   width: 100%;
-  max-width: 400px;
-  padding: 2.5rem;
+  max-width: 420px;
+  padding: 3.5rem 3rem;
+}
+
+.kicker::after {
+  content: '';
+  width: 2.5rem;
+  height: 1px;
+  background: var(--primary-color);
 }
 
 .form-group label {

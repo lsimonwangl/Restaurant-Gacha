@@ -1402,8 +1402,8 @@ fetchGroups()
 }
 
 .btn-highlight {
-    border-color: #facc15;
-    color: #facc15;
+    border-color: #dbb96f;
+    color: #dbb96f;
 }
 .btn-highlight:hover {
     background: rgba(250, 204, 21, 0.1);

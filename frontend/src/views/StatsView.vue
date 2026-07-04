@@ -144,7 +144,7 @@ onMounted(() => {
 }
 
 .glass-panel {
-    background: rgba(30, 41, 59, 0.7);
+    background: var(--card-bg);
     backdrop-filter: blur(12px);
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 16px;

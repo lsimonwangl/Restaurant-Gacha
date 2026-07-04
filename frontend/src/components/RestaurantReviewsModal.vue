@@ -31,9 +31,9 @@ const closeModal = () => {
               <p v-if="place?.formatted_address">{{ place.formatted_address }}</p>
               <p v-if="place?.formatted_phone_number">{{ place.formatted_phone_number }}</p>
               <p v-if="place?.rating" style="color: #f59e0b; font-weight: bold; font-size: 1.1rem; margin: 0.5rem 0;">
-                  ★ {{ place.rating }} <span style="font-size: 0.9rem; color: #94a3b8;">({{ place.user_ratings_total }} 則評論)</span>
+                  ★ {{ place.rating }} <span style="font-size: 0.9rem; color: var(--text-muted);">({{ place.user_ratings_total }} 則評論)</span>
               </p>
-              <a v-if="place?.website" :href="place.website" target="_blank" style="color: #60a5fa; text-decoration: none; display: inline-block; margin-bottom: 0.5rem;">官方網站</a>
+              <a v-if="place?.website" :href="place.website" target="_blank" style="color: #7a9cc0; text-decoration: none; display: inline-block; margin-bottom: 0.5rem;">官方網站</a>
           </div>
 
           <hr style="border: none; border-top: 1px solid rgba(255,255,255,0.1); margin: 1rem 0;">
@@ -50,7 +50,7 @@ const closeModal = () => {
                   <p class="review-text">{{ review.text }}</p>
               </div>
           </div>
-          <div v-else style="text-align: center; color: #94a3b8; padding: 2rem;">
+          <div v-else style="text-align: center; color: var(--text-muted); padding: 2rem;">
               暫無評論
           </div>
       </div>
@@ -62,7 +62,7 @@ const closeModal = () => {
 /* Copied from NearbyView.vue */
 .glass-panel {
     backdrop-filter: blur(12px);
-    background: rgba(30, 41, 59, 0.9);
+    background: rgba(32, 28, 22, 0.9);
     border: 1px solid rgba(255, 255, 255, 0.1);
     color: white;
 }
@@ -153,7 +153,7 @@ const closeModal = () => {
 .reviewer-name {
     font-weight: bold;
     font-size: 0.95rem;
-    color: #e2e8f0;
+    color: var(--text-main);
 }
 
 .review-rating {
@@ -162,7 +162,7 @@ const closeModal = () => {
 }
 
 .review-time {
-    color: #94a3b8;
+    color: var(--text-muted);
     margin-left: 5px;
     font-size: 0.8rem;
 }
@@ -179,7 +179,7 @@ const closeModal = () => {
     width: 40px;
     height: 40px;
     border: 3px solid rgba(255,255,255,0.2);
-    border-top: 3px solid #60a5fa;
+    border-top: 3px solid #7a9cc0;
     border-radius: 50%;
     animation: spin 1s linear infinite;
 }

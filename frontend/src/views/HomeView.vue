@@ -149,12 +149,13 @@ onMounted(async () => {
         <span class="shape shape-6"></span>
     </div>
 
-    <div class="glass-panel hero">
-      <h1>嗨，{{ authStore.user?.name || '美食家' }}</h1>
-      <p style="color: var(--secondary-color); font-size: 1.2rem;">{{ greeting }}</p>
-      
-      <div class="action-buttons" style="margin-top: 2rem;">
-        <RouterLink to="/gacha" class="btn-primary" style="font-size: 1.2rem; padding: 1rem 2rem; text-decoration: none;">
+    <div class="hero">
+      <p class="kicker">Daily Restaurant Draw</p>
+      <h1>嗨，{{ authStore.user?.name || '美食家' }}<span class="hero-period">.</span></h1>
+      <p class="hero-greeting">{{ greeting }}</p>
+
+      <div class="action-buttons">
+        <RouterLink to="/gacha" class="btn-primary hero-cta">
           開始抽卡
         </RouterLink>
       </div>
@@ -164,6 +165,7 @@ onMounted(async () => {
       <!-- 1. Achievements Dashboard (New) -->
       <div class="glass-panel stat-card dashboard-card">
           <div class="card-header-row">
+            <span class="card-index">01</span>
             <h3>成就紀錄</h3>
           </div>
           <div class="dashboard-stats">
@@ -182,6 +184,7 @@ onMounted(async () => {
       <!-- 2. Today's Fortune (Modified) -->
       <div class="glass-panel stat-card fortune-card">
         <div class="card-header-row">
+            <span class="card-index">02</span>
             <h3>今日運勢</h3>
         </div>
         
@@ -212,12 +215,13 @@ onMounted(async () => {
 
       <!-- 3. Collection Stats -->
       <div class="glass-panel stat-card">
-        <h3>餐廳圖鑑</h3>
+        <div class="card-header-row">
+            <span class="card-index">03</span>
+            <h3>餐廳圖鑑</h3>
+        </div>
         <div class="stat-content-centered">
-            <p style="font-size: 3rem; font-weight: 800; line-height: 1; margin-bottom: 0.5rem; background: linear-gradient(to right, #fbbf24, #d97706); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
-                {{ dishCount }}
-            </p>
-            <p style="color: var(--text-muted); margin-bottom: 2rem;">收錄餐廳數</p>
+            <p class="big-number">{{ dishCount }}</p>
+            <p class="stat-label" style="margin-bottom: 2rem;">收錄餐廳數</p>
             
             <div class="mini-gallery" v-if="dishes.length > 0">
             <div v-for="dish in dishes.slice(0, 9)" :key="dish.id" class="mini-thumb">
@@ -242,14 +246,35 @@ onMounted(async () => {
   padding: 1rem 0;
 }
 
+/* 開放式編輯排版：無框、靠左、大級距 */
 .hero {
-  text-align: center;
-  padding: 5rem 2rem;
-  background: linear-gradient(180deg, rgba(30, 41, 59, 0.4) 0%, rgba(30, 41, 59, 0.8) 100%);
-  border: 1px solid rgba(255,255,255,0.05);
+  text-align: left;
+  padding: 5rem 0 3rem;
   position: relative;
-  z-index: 2; /* Keep content above background */
-  backdrop-filter: blur(8px); /* Blur the shapes behind */
+  z-index: 2;
+}
+
+.hero-greeting {
+  color: var(--text-muted);
+  font-size: 1.15rem;
+  letter-spacing: 0.08em;
+  margin: 1.5rem 0 0;
+  max-width: 36em;
+}
+
+.hero-period {
+  color: var(--primary-color);
+}
+
+.action-buttons {
+  margin-top: 3rem;
+}
+
+.hero-cta {
+  font-size: 1rem;
+  padding: 1rem 3rem;
+  text-decoration: none;
+  letter-spacing: 0.25em;
 }
 
 /* Background Animation */
@@ -287,18 +312,11 @@ onMounted(async () => {
 }
 
 .hero h1 {
-  font-size: 3rem;
-  font-weight: 800;
-  margin-bottom: 0.5rem;
-  background: linear-gradient(to right, #fff, #94a3b8);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.action-buttons {
-    display: flex;
-    justify-content: center;
-    gap: 1rem;
+  font-size: clamp(3rem, 7vw, 5.5rem);
+  font-weight: 600;
+  margin: 1.2rem 0 0;
+  color: var(--text-main);
+  line-height: 1.15;
 }
 
 .stats-grid {
@@ -323,12 +341,30 @@ onMounted(async () => {
 }
 
 .stat-card h3 {
-    font-size: 1.4rem;
+    font-family: var(--font-main);
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.3em;
     color: var(--text-main);
-    border-bottom: 1px solid rgba(255,255,255,0.1);
-    padding-bottom: 0.5rem;
-    margin-bottom: 0; /* No margin at all */
+    margin: 0;
     text-align: left;
+}
+
+.card-index {
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    font-style: italic;
+    color: var(--primary-color);
+    margin-right: 0.75rem;
+}
+
+.big-number {
+    font-family: var(--font-display);
+    font-size: 4.5rem;
+    font-weight: 500;
+    line-height: 1;
+    margin: 1.5rem 0 0.5rem;
+    color: var(--primary-color);
 }
 
 /* Center content inside the card specifically */
@@ -431,26 +467,23 @@ onMounted(async () => {
     position: absolute;
     top: 10px;
     right: 10px;
-    padding: 4px 12px;
-    border-radius: 20px;
-    font-size: 0.85rem;
-    font-weight: bold;
-    color: white;
+    padding: 4px 14px;
+    border-radius: 2px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    color: #14120f;
     text-transform: uppercase;
     backdrop-filter: blur(4px);
     box-shadow: 0 2px 8px rgba(0,0,0,0.3);
 }
 
-.rarity-tag.common { background: rgba(148, 163, 184, 0.9); }
-.rarity-tag.rare { background: rgba(59, 130, 246, 0.9); }
-.rarity-tag.epic { 
-    background: linear-gradient(135deg, #a855f7 0%, #d946ef 100%);
-    box-shadow: 0 2px 10px rgba(168, 85, 247, 0.4);
-}
-.rarity-tag.legend { 
-    background: linear-gradient(135deg, #facc15 0%, #eab308 100%);
-    box-shadow: 0 2px 10px rgba(234, 179, 8, 0.5);
-    border: 1px solid rgba(255, 255, 255, 0.3);
+.rarity-tag.common { background: rgba(163, 155, 141, 0.95); }
+.rarity-tag.rare { background: rgba(122, 156, 192, 0.95); }
+.rarity-tag.epic { background: rgba(165, 138, 192, 0.95); }
+.rarity-tag.legend {
+    background: linear-gradient(135deg, #dbb96f 0%, #a9853f 100%);
+    box-shadow: 0 2px 10px rgba(201, 165, 92, 0.4);
 }
 
 .fortune-details {
@@ -458,12 +491,11 @@ onMounted(async () => {
 }
 
 .restaurant-name {
-    font-size: 1.5rem;
-    font-weight: 800;
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    font-weight: 600;
     margin-bottom: 0.25rem;
-    background: linear-gradient(to right, #ffffff, #e2e8f0);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+    color: var(--text-main);
 }
 
 .restaurant-desc {
@@ -479,10 +511,10 @@ onMounted(async () => {
 
 .card-header-row {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid rgba(255,255,255,0.1);
-    padding-bottom: 0.5rem;
+    justify-content: flex-start;
+    align-items: baseline;
+    border-bottom: 1px solid rgba(236, 231, 221, 0.1);
+    padding-bottom: 0.9rem;
     width: 100%;
 }
 
@@ -528,20 +560,26 @@ onMounted(async () => {
 }
 
 .stat-value {
-    font-size: 2.5rem;
-    font-weight: 800;
+    font-family: var(--font-display);
+    font-size: 3.2rem;
+    font-weight: 500;
     line-height: 1;
-    color: white;
+    color: var(--text-main);
+}
+
+.stat-value small {
+    font-size: 1rem;
+    color: var(--text-muted);
+    margin-left: 0.2rem;
 }
 
 .stat-value.highlight {
-    background: linear-gradient(to right, #f472b6, #db2777); 
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+    color: var(--primary-color);
 }
 
 .stat-label {
-    font-size: 0.9rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.2em;
     color: var(--text-muted);
     width: 100%;
     text-align: center;
@@ -594,8 +632,8 @@ onMounted(async () => {
 }
 
 .group-select option {
-    background: #1e293b;
-    color: white;
+    background: #1e1b16;
+    color: var(--text-main);
 }
 
 </style>

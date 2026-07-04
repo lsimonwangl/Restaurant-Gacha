@@ -39,11 +39,11 @@ const isFullWidthPage = computed(() => ['/nearby'].includes(route.path))
 </script>
 
 <template>
-  <header class="navbar glass-panel">
+  <header class="navbar">
     <div class="logo">
       <RouterLink to="/" class="logo-link">
-        <img src="/logo.png" alt="隨食抽 Logo" class="logo-image" />
         <span class="logo-text">隨食抽</span>
+        <span class="logo-sub">Restaurant Gacha</span>
       </RouterLink>
     </div>
     <nav>
@@ -97,40 +97,44 @@ const isFullWidthPage = computed(() => ['/nearby'].includes(route.path))
     overflow: hidden; /* Ensure no scrollbars from map */
 }
 .navbar {
-  margin: 1rem;
-  padding: 0.8rem 2rem;
+  padding: 1.4rem 3rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
   position: sticky;
-  top: 1rem;
+  top: 0;
   z-index: 100;
+  background: rgba(20, 18, 15, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(236, 231, 221, 0.08);
 }
 
 .logo-link {
   display: flex;
-  align-items: center;
+  align-items: baseline;
+  gap: 0.9rem;
   text-decoration: none;
-  transition: transform 0.2s;
 }
 
 .logo-link:hover .logo-text {
   color: var(--primary-color);
 }
-.logo-image {
-  height: 60px; /* Increased size */
-  width: auto;
-  object-fit: contain;
-  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2)); /* Add shadow for depth */
-}
 
 .logo-text {
   font-family: var(--font-display);
-  font-size: 1.6rem;
+  font-size: 1.7rem;
   font-weight: 600;
   color: var(--text-main);
-  margin-left: 0.8rem;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.25em;
+  transition: color 0.2s;
+}
+
+.logo-sub {
+  font-size: 0.62rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--text-muted);
 }
 
 nav {
@@ -142,6 +146,8 @@ nav {
 .nav-link {
   color: var(--text-muted);
   font-weight: 500;
+  font-size: 0.9rem;
+  letter-spacing: 0.12em;
   transition: color 0.2s;
   position: relative;
   text-decoration: none;
@@ -243,11 +249,12 @@ nav {
 
 .app-footer {
   text-align: center;
-  padding: 1.5rem;
+  padding: 2rem 1.5rem;
   color: var(--text-muted);
-  font-size: 0.8rem;
-  margin-top: auto; /* Push to bottom if flex column */
-  border-top: 1px solid rgba(255,255,255,0.05);
+  font-size: 0.7rem;
+  letter-spacing: 0.25em;
+  margin-top: auto;
+  border-top: 1px solid rgba(236, 231, 221, 0.08);
 }
 
 .visit-badge {

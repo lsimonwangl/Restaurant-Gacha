@@ -106,7 +106,7 @@ const draw = async () => {
   max-width: 500px;
   padding: 3rem 2rem;
   text-align: center;
-  background: linear-gradient(135deg, rgba(30,41,59,0.9), rgba(15,23,42,0.95));
+  background: linear-gradient(135deg, rgba(32, 28, 22, 0.9), rgba(15,23,42,0.95));
 }
 
 .draw-btn {
@@ -171,7 +171,7 @@ const draw = async () => {
 }
 
 .card-front {
-  background: linear-gradient(135deg, #1e293b, #0f172a);
+  background: linear-gradient(135deg, #201c16, #14120f);
   font-size: 6rem;
   color: rgba(255,255,255,0.1);
   transform: rotateY(0deg); /* Explicit transform helps browser know it's 3D */
@@ -182,7 +182,7 @@ const draw = async () => {
 }
 
 .card-back {
-  background: #1e293b;
+  background: #1e1b16;
   transform: rotateY(180deg);
   border: 2px solid transparent;
   flex-direction: column;
@@ -191,15 +191,15 @@ const draw = async () => {
 }
 
 /* Rarity Styles */
-.card-back.common { border-color: #94a3b8; box-shadow: 0 0 30px rgba(148, 163, 184, 0.2); }
-.card-back.rare { border-color: #60a5fa; box-shadow: 0 0 40px rgba(96, 165, 250, 0.4); }
+.card-back.common { border-color: var(--text-muted); box-shadow: 0 0 30px rgba(163, 155, 141, 0.2); }
+.card-back.rare { border-color: #7a9cc0; box-shadow: 0 0 40px rgba(122, 156, 192, 0.4); }
 .card-back.epic { border-color: #c084fc; box-shadow: 0 0 50px rgba(192, 132, 252, 0.6); }
 
 /* Legend Style */
 .card-back.legend {
     border: 4px solid transparent; /* Required for border-box background origin */
     background: 
-        padding-box linear-gradient(#1e293b, #0f172a), /* Inner card background */
+        padding-box linear-gradient(#201c16, #14120f), /* Inner card background */
         border-box linear-gradient(135deg, #FFD700 0%, #FDB931 25%, #DEAC23 50%, #B46B00 75%, #FFD700 100%); /* Gold Gradient Border */
     
     box-shadow: 

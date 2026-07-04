@@ -198,7 +198,7 @@ const deleteAccount = async () => {
 }
 
 .glass-panel {
-    background: rgba(30, 41, 59, 0.7);
+    background: var(--card-bg);
     backdrop-filter: blur(10px);
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 16px;
@@ -219,7 +219,7 @@ h2, h3 {
 
 .alert.success {
     background: rgba(34, 197, 94, 0.2);
-    color: #4ade80;
+    color: var(--success-color);
     border: 1px solid rgba(34, 197, 94, 0.3);
 }
 
@@ -265,7 +265,7 @@ h2, h3 {
 .tabs button {
     background: transparent;
     border: none;
-    color: var(--text-muted, #94a3b8);
+    color: var(--text-muted);
     padding: 0.5rem 0;
     cursor: pointer;
     border-bottom: 2px solid transparent;
@@ -274,7 +274,7 @@ h2, h3 {
 
 .tabs button.active {
     color: white;
-    border-bottom-color: #3b82f6;
+    border-bottom-color: #7a9cc0;
 }
 
 /* Forms */
@@ -308,7 +308,7 @@ input[type="file"] {
 
 /* Buttons */
 .btn-primary {
-    background: #3b82f6;
+    background: #7a9cc0;
     color: white;
     border: none;
     padding: 0.75rem 1.5rem;
@@ -356,7 +356,7 @@ input[type="file"] {
 
 .btn-cancel {
     background: transparent;
-    color: #94a3b8;
+    color: var(--text-muted);
     border: none;
     padding: 0.5rem 1rem;
     cursor: pointer;
