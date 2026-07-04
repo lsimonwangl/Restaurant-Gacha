@@ -1,5 +1,6 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
+import { NSelect, NButton } from 'naive-ui'
 import { groupsApi } from '../api/groups'
 import { gachaApi } from '../api/gacha'
 import { useAuthStore } from '../stores/auth'
@@ -9,6 +10,7 @@ const loading = ref(false)
 const error = ref(null)
 const groups = ref([])
 const selectedGroup = ref(null)
+const groupOptions = computed(() => groups.value.map(g => ({ label: g.name, value: g.id })))
 
 // Load groups on mount
 // For now, mock or try fetch
@@ -55,14 +57,12 @@ const draw = async () => {
       <h2>今日抽卡</h2>
       <div class="form-group">
         <label>選擇區域群組</label>
-        <select v-model="selectedGroup" class="input-field">
-            <option v-for="g in groups" :key="g.id" :value="g.id">{{ g.name }}</option>
-        </select>
+        <n-select v-model:value="selectedGroup" :options="groupOptions" placeholder="選擇群組" />
       </div>
-      
-      <button class="btn-primary draw-btn" @click="draw" :disabled="loading">
+
+      <n-button type="primary" size="large" block class="draw-btn" :loading="loading" @click="draw">
         {{ loading ? '命運流轉中...' : '抽取午餐' }}
-      </button>
+      </n-button>
 
       <div v-if="error" class="error-msg">{{ error }}</div>
     </div>

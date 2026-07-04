@@ -1,5 +1,6 @@
 <script setup>
 import { ref, onMounted, watch, shallowRef, toRaw } from 'vue'
+import { NSelect } from 'naive-ui'
 import { dishesApi } from '../api/dishes'
 import { loadGoogleMaps } from '../utils/googleMaps'
 import RestaurantReviewsModal from '../components/RestaurantReviewsModal.vue'
@@ -518,20 +519,12 @@ onMounted(async () => {
 
             <div class="control-group" v-show="isExpanded || !isMobile">
                 <label>最低評分：</label>
-                <select v-model="minRating" class="rating-select">
-                    <option v-for="opt in ratings" :key="opt.value" :value="opt.value">
-                        {{ opt.label }}
-                    </option>
-                </select>
+                <n-select v-model:value="minRating" :options="ratings" size="small" style="width: 150px;" />
             </div>
 
             <div class="control-group" v-show="isExpanded || !isMobile">
                 <label>預算：</label>
-                <select v-model="maxPrice" class="rating-select">
-                    <option v-for="opt in prices" :key="opt.value" :value="opt.value">
-                        {{ opt.label }}
-                    </option>
-                </select>
+                <n-select v-model:value="maxPrice" :options="prices" size="small" style="width: 170px;" />
             </div>
 
             <div class="control-group" v-show="isExpanded || !isMobile">

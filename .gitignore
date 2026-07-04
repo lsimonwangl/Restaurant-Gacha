@@ -23,8 +23,8 @@ test_output.log
 .vscode/
 
 # Headless browser temp profiles (screenshot testing)
-.chrome-tmp/
-.edge-tmp/
+.chrome-tmp*/
+.edge-tmp*/
 shot-*.png
 
 # Testing

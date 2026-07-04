@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from 'vue'
+import { NForm, NFormItem, NInput, NButton, NAlert } from 'naive-ui'
 import { useAuthStore } from '../stores/auth'
 import { useRouter } from 'vue-router'
 
@@ -26,30 +27,25 @@ const handleRegister = async () => {
       <p class="kicker" style="justify-content: center; margin-bottom: 1.5rem;">Join the Table</p>
       <h2 style="text-align: center; margin-bottom: 2.5rem; font-size: 2rem;">建立帳號</h2>
       
-      <form @submit.prevent="handleRegister">
-        <div class="form-group">
-          <label>名稱 <span class="required-asterisk">*</span></label>
-          <input type="text" v-model="name" class="input-field" required placeholder="您的暱稱">
-        </div>
+      <n-form @submit.prevent="handleRegister">
+        <n-form-item label="名稱" required>
+          <n-input v-model:value="name" placeholder="您的暱稱" />
+        </n-form-item>
+        <n-form-item label="Email" required>
+          <n-input v-model:value="email" placeholder="name@example.com" />
+        </n-form-item>
+        <n-form-item label="密碼" required>
+          <n-input v-model:value="password" type="password" show-password-on="click" placeholder="••••••••" @keyup.enter="handleRegister" />
+        </n-form-item>
 
-        <div class="form-group">
-          <label>Email <span class="required-asterisk">*</span></label>
-          <input type="email" v-model="email" class="input-field" required placeholder="name@example.com">
-        </div>
-        
-        <div class="form-group">
-          <label>密碼 <span class="required-asterisk">*</span></label>
-          <input type="password" v-model="password" class="input-field" required placeholder="••••••••">
-        </div>
-
-        <div v-if="errorMsg" style="color: var(--error-color); margin-bottom: 1rem; text-align: center;">
+        <n-alert v-if="errorMsg" type="error" :show-icon="false" style="margin-bottom: 1rem;">
           {{ errorMsg }}
-        </div>
+        </n-alert>
 
-        <button type="submit" class="btn-primary" style="width: 100%;" :disabled="authStore.loading">
-          {{ authStore.loading ? '註冊中...' : '註冊' }}
-        </button>
-      </form>
+        <n-button type="primary" block attr-type="submit" :loading="authStore.loading" @click="handleRegister">
+          註冊
+        </n-button>
+      </n-form>
 
       <p style="text-align: center; margin-top: 1.5rem; color: var(--secondary-color);">
         已經有帳號？ <RouterLink to="/login">登入</RouterLink>

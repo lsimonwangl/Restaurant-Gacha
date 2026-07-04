@@ -1,5 +1,6 @@
 <script setup>
-import { ref, watch, nextTick } from 'vue'
+import { ref, watch, nextTick, computed } from 'vue'
+import { NButton, NSelect, useMessage } from 'naive-ui'
 import { groupsApi } from '../api/groups'
 import { dishesApi } from '../api/dishes'
 import DishCard from '../components/DishCard.vue'
@@ -75,19 +76,12 @@ const selectedGroupId = ref(null)
 // const addSuccess = ref(false) // Removed
 const selectedGroupFilter = ref(null) // For filtering view
 
-// Notification State
-const notificationVisible = ref(false)
-const notificationText = ref('')
-
-const notificationType = ref('success') // 'success' or 'error'
+// Notification via Naive UI message
+const message = useMessage()
 
 const showTopNotification = (text, type = 'success') => {
-    notificationText.value = text
-    notificationType.value = type
-    notificationVisible.value = true
-    setTimeout(() => {
-        notificationVisible.value = false
-    }, 3000)
+    if (type === 'error') message.error(text)
+    else message.success(text)
 }
 
 const fetchDishes = async () => {
@@ -162,6 +156,15 @@ const searchQuery = ref('')
 const searchResults = ref([])
 const searching = ref(false)
 const editSearchResults = ref([]) // 編輯模式的搜尋結果
+
+const rarityOptions = [
+  { label: '普通 (Common)', value: 'common' },
+  { label: '稀有 (Rare)', value: 'rare' },
+  { label: '史詩 (Epic)', value: 'epic' },
+  { label: '傳說 (Legend)', value: 'legend' }
+]
+const groupOptions = computed(() => groups.value.map(g => ({ label: g.name, value: g.id })))
+
 let placesService = null
 let placesMap = null
 
@@ -957,15 +960,6 @@ fetchGroups()
 
 <template>
 <div class="list-container">
-    <!-- Top Notification Banner -->
-    <div v-if="notificationVisible" class="top-notification" :class="notificationType">
-        <div style="display: flex; align-items: center; gap: 8px;">
-            <div class="icon">{{ notificationType === 'success' ? '✓' : '✕' }}</div>
-            <span>{{ notificationText }}</span>
-        </div>
-        <div class="close-btn" @click="notificationVisible = false">✕</div>
-        <div class="progress-bar"></div>
-    </div>
     <div class="panel-wrapper" style="width: 100%; max-width: 1200px; position: relative;">
       <!-- Visual Glass Layer -->
       <div class="glass-panel-bg"></div>
@@ -980,12 +974,12 @@ fetchGroups()
       <h2>我的餐廳</h2>
       
       <div class="actions" style="margin-bottom: 1rem; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
-        <button class="btn-primary" @click="showCreateDish = true">新增餐廳</button>
-        <button class="btn-secondary" @click="showCreateGroup = true">新增群組</button>
-        <button v-if="groups.length > 0" class="btn-small" @click="showManageGroups = true">管理群組</button>
-        <button class="btn-small btn-highlight" @click="updateAllRestaurants" :disabled="isUpdatingAll">
+        <n-button type="primary" @click="showCreateDish = true">新增餐廳</n-button>
+        <n-button @click="showCreateGroup = true">新增群組</n-button>
+        <n-button v-if="groups.length > 0" size="small" @click="showManageGroups = true">管理群組</n-button>
+        <n-button size="small" :loading="isUpdatingAll" @click="updateAllRestaurants">
             {{ isUpdatingAll ? `更新中 (${updateProgress.current}/${updateProgress.total})...` : '更新所有資料' }}
-        </button>
+        </n-button>
         
         <div v-if="groups.length > 0" class="group-list-display">
             <span style="color: var(--secondary-color); margin-right: 0.5rem;" @click="selectedGroupFilter = null; fetchDishes()" :style="{cursor: 'pointer', textDecoration: selectedGroupFilter ? 'underline' : 'none'}">目前群組 (點擊篩選):</span>
@@ -995,7 +989,7 @@ fetchGroups()
                   @click="filterByGroup(g)">
                   {{ g.name }}
             </span>
-            <button v-if="selectedGroupFilter" class="btn-small" style="margin-left: 0.5rem;" @click="selectedGroupFilter = null; fetchDishes()">清除篩選</button>
+            <n-button v-if="selectedGroupFilter" size="small" style="margin-left: 0.5rem;" @click="selectedGroupFilter = null; fetchDishes()">清除篩選</n-button>
         </div>
       </div>
 
@@ -1120,17 +1114,10 @@ fetchGroups()
             <small v-if="selectedFile" style="color: var(--primary-color);">{{ selectedFile.name }}</small>
         </div>
 
-        <select v-model="newDish.rarity" class="input-field">
-          <option value="common">普通 (Common)</option>
-          <option value="rare">稀有 (Rare)</option>
-          <option value="epic">史詩 (Epic)</option>
-          <option value="legend">傳說 (Legend)</option>
-        </select>
+        <n-select v-model:value="newDish.rarity" :options="rarityOptions" style="margin-bottom: 1rem;" />
         <div class="modal-actions">
-           <button class="btn-primary" @click="createDish" :disabled="uploading">
-             {{ uploading ? '上傳中...' : '建立' }}
-           </button>
-           <button class="btn-secondary" @click="showCreateDish = false">取消</button>
+           <n-button type="primary" :loading="uploading" @click="createDish">建立</n-button>
+           <n-button @click="showCreateDish = false">取消</n-button>
         </div>
       </div>
     </div>
@@ -1159,12 +1146,10 @@ fetchGroups()
     <div v-if="showAddToGroup" class="modal-overlay">
       <div class="glass-panel modal">
         <h3>將 "{{ selectedDish?.name }}" 加入群組</h3>
-        <select v-model="selectedGroupId" class="input-field">
-            <option v-for="g in groups" :key="g.id" :value="g.id">{{ g.name }}</option>
-        </select>
+        <n-select v-model:value="selectedGroupId" :options="groupOptions" placeholder="選擇群組" style="margin-bottom: 1rem;" />
         <div class="modal-actions">
-           <button class="btn-primary" @click="addToGroup">加入</button>
-           <button class="btn-secondary" @click="showAddToGroup = false">取消</button>
+           <n-button type="primary" @click="addToGroup">加入</n-button>
+           <n-button @click="showAddToGroup = false">取消</n-button>
         </div>
       </div>
     </div>
@@ -1204,17 +1189,10 @@ fetchGroups()
             <input type="file" @change="handleEditFileUpload" accept="image/*" class="input-field file-input">
         </div>
 
-        <select v-model="editDishData.rarity" class="input-field">
-          <option value="common">普通 (Common)</option>
-          <option value="rare">稀有 (Rare)</option>
-          <option value="epic">史詩 (Epic)</option>
-          <option value="legend">傳說 (Legend)</option>
-        </select>
+        <n-select v-model:value="editDishData.rarity" :options="rarityOptions" style="margin-bottom: 1rem;" />
         <div class="modal-actions">
-           <button class="btn-primary" @click="updateDish" :disabled="uploading">
-             {{ uploading ? '更新中...' : '儲存' }}
-           </button>
-           <button class="btn-secondary" @click="showEditDish = false">取消</button>
+           <n-button type="primary" :loading="uploading" @click="updateDish">儲存</n-button>
+           <n-button @click="showEditDish = false">取消</n-button>
         </div>
       </div>
       </div>
@@ -1739,73 +1717,5 @@ fetchGroups()
     max-width: 1000px;
     max-height: 650px;
   }
-}
-.top-notification {
-    position: fixed;
-    top: 24px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: #28C76F; /* Default Success Green */
-    color: white;
-    padding: 10px 20px;
-    border-radius: 4px; /* Slightly rounded, like the image */
-    font-weight: 500;
-    font-size: 1rem;
-    z-index: 99999; /* Ensure top */
-    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-width: 300px;
-    justify-content: space-between;
-    animation: slideDown 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-    overflow: hidden; /* Clip the progress bar */
-}
-
-.top-notification .progress-bar {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    height: 4px;
-    background: rgba(255, 255, 255, 0.6);
-    width: 100%;
-    animation: countdown 3s linear forwards;
-}
-
-@keyframes countdown {
-    from { width: 100%; }
-    to { width: 0%; }
-}
-
-.top-notification.error {
-    background: #EA5455; /* Red for Error */
-}
-
-.top-notification .icon {
-    font-size: 1.2rem;
-    background: rgba(255,255,255,0.2);
-    border-radius: 50%;
-    width: 24px;
-    height: 24px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.top-notification .close-btn {
-    cursor: pointer;
-    font-size: 1.1rem;
-    opacity: 0.8;
-    transition: opacity 0.2s;
-    margin-left: auto;
-}
-
-.top-notification .close-btn:hover {
-    opacity: 1;
-}
-
-@keyframes slideDown {
-    from { transform: translate(-50%, -150%); opacity: 0; }
-    to { transform: translate(-50%, 0); opacity: 1; }
 }
 </style>

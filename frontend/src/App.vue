@@ -1,5 +1,7 @@
 <script setup>
 import { RouterLink, RouterView } from 'vue-router'
+import { NConfigProvider, NMessageProvider, NDialogProvider, darkTheme } from 'naive-ui'
+import { themeOverrides } from './theme'
 import { useAuthStore } from './stores/auth'
 import { computed, onMounted, ref } from 'vue'
 import axios from 'axios'
@@ -39,6 +41,9 @@ const isFullWidthPage = computed(() => ['/nearby'].includes(route.path))
 </script>
 
 <template>
+  <n-config-provider :theme="darkTheme" :theme-overrides="themeOverrides">
+  <n-message-provider placement="top">
+  <n-dialog-provider>
   <header class="navbar">
     <div class="logo">
       <RouterLink to="/" class="logo-link">
@@ -86,6 +91,9 @@ const isFullWidthPage = computed(() => ['/nearby'].includes(route.path))
     <span class="visit-text">瀏覽人數:</span>
     <span>{{ dailyVisits }}</span>
   </div>
+  </n-dialog-provider>
+  </n-message-provider>
+  </n-config-provider>
 </template>
 
 <style scoped>

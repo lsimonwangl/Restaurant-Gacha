@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from 'vue'
+import { NForm, NFormItem, NInput, NButton, NAlert } from 'naive-ui'
 import { useAuthStore } from '../stores/auth'
 import { useRouter } from 'vue-router'
 
@@ -24,26 +25,23 @@ const handleLogin = async () => {
     <div class="glass-panel auth-card">
       <p class="kicker" style="justify-content: center; margin-bottom: 1.5rem;">Welcome Back</p>
       <h2 style="text-align: center; margin-bottom: 2.5rem; font-size: 2rem;">歡迎回來</h2>
-      
-      <form @submit.prevent="handleLogin">
-        <div class="form-group">
-          <label>Email <span class="required-asterisk">*</span></label>
-          <input type="text" v-model="email" class="input-field" required placeholder="name@example.com">
-        </div>
-        
-        <div class="form-group">
-          <label>密碼 <span class="required-asterisk">*</span></label>
-          <input type="password" v-model="password" class="input-field" required placeholder="••••••••">
-        </div>
 
-        <div v-if="errorMsg" style="color: var(--error-color); margin-bottom: 1rem; text-align: center;">
+      <n-form @submit.prevent="handleLogin">
+        <n-form-item label="Email" required>
+          <n-input v-model:value="email" placeholder="name@example.com" />
+        </n-form-item>
+        <n-form-item label="密碼" required>
+          <n-input v-model:value="password" type="password" show-password-on="click" placeholder="••••••••" @keyup.enter="handleLogin" />
+        </n-form-item>
+
+        <n-alert v-if="errorMsg" type="error" :show-icon="false" style="margin-bottom: 1rem;">
           {{ errorMsg }}
-        </div>
+        </n-alert>
 
-        <button type="submit" class="btn-primary" style="width: 100%;" :disabled="authStore.loading">
-          {{ authStore.loading ? '登入中...' : '登入' }}
-        </button>
-      </form>
+        <n-button type="primary" block attr-type="submit" :loading="authStore.loading" @click="handleLogin">
+          登入
+        </n-button>
+      </n-form>
 
       <p style="text-align: center; margin-top: 1.5rem; color: var(--secondary-color);">
         還沒有帳號？ <RouterLink to="/register">立即註冊</RouterLink>
@@ -71,17 +69,5 @@ const handleLogin = async () => {
   width: 2.5rem;
   height: 1px;
   background: var(--primary-color);
-}
-
-.form-group label {
-  display: block;
-  margin-bottom: 0.5rem;
-  color: var(--secondary-color);
-  font-size: 0.9rem;
-}
-
-.required-asterisk {
-  color: #ef4444;
-  margin-left: 4px;
 }
 </style>

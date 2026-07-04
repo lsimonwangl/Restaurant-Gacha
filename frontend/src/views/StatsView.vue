@@ -1,11 +1,16 @@
 <script setup>
-import { ref, onMounted, watch } from 'vue'
+import { ref, onMounted, watch, computed } from 'vue'
+import { NSelect } from 'naive-ui'
 import { gachaApi } from '../api/gacha'
 import { groupsApi } from '../api/groups'
 import { dishesApi } from '../api/dishes'
 import { useAuthStore } from '../stores/auth'
 
 const authStore = useAuthStore()
+const groupFilterOptions = computed(() => [
+    { label: '所有群組', value: null },
+    ...userGroups.value.map(g => ({ label: g.name, value: g.id }))
+])
 
 // State
 const loading = ref(true)
@@ -101,12 +106,7 @@ onMounted(() => {
             <div class="glass-panel stats-card">
                 <div class="card-header">
                     <h3>抽卡數據</h3>
-                    <select v-if="userGroups.length > 0" v-model="defaultGroupId" class="group-select">
-                        <option :value="null">所有群組</option>
-                        <option v-for="g in userGroups" :key="g.id" :value="g.id">
-                            {{ g.name }}
-                        </option>
-                    </select>
+                    <n-select v-if="userGroups.length > 0" v-model:value="defaultGroupId" :options="groupFilterOptions" size="small" style="width: 160px;" />
                 </div>
                 
                 <div class="stats-grid gacha-stats-grid">
