@@ -72,7 +72,7 @@ onMounted(() => {
 
 <template>
     <div class="stats-view container">
-        <h1 class="page-title">📊 個人紀錄</h1>
+        <h1 class="page-title">個人紀錄</h1>
         
         <div v-if="loading" class="loading">載入中...</div>
         
@@ -80,19 +80,19 @@ onMounted(() => {
             
             <!-- Achievements Card -->
             <div class="glass-panel stats-card">
-                <h3>🏆 成就紀錄</h3>
+                <h3>成就紀錄</h3>
                 <div class="stats-grid">
                     <div class="stat-item">
                         <span class="stat-value">{{ stats.currentStreak }}<small>天</small></span>
-                        <span class="stat-label">🔥 連續登入</span>
+                        <span class="stat-label">連續登入</span>
                     </div>
                     <div class="stat-item">
                         <span class="stat-value">{{ stats.totalLoginDays }}<small>天</small></span>
-                        <span class="stat-label">📅 總登入</span>
+                        <span class="stat-label">總登入</span>
                     </div>
                     <div class="stat-item">
                         <span class="stat-value">{{ totalDishesCount }}<small>間</small></span>
-                        <span class="stat-label">🍽️ 餐廳圖鑑</span>
+                        <span class="stat-label">餐廳圖鑑</span>
                     </div>
                 </div>
             </div>
@@ -100,7 +100,7 @@ onMounted(() => {
             <!-- Gacha Stats Card (Filterable) -->
             <div class="glass-panel stats-card">
                 <div class="card-header">
-                    <h3>🎲 抽卡數據</h3>
+                    <h3>抽卡數據</h3>
                     <select v-if="userGroups.length > 0" v-model="defaultGroupId" class="group-select">
                         <option :value="null">所有群組</option>
                         <option v-for="g in userGroups" :key="g.id" :value="g.id">

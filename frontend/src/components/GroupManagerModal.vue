@@ -21,11 +21,11 @@ const close = () => {
             <div v-for="g in groups" :key="g.id" class="manage-item" v-show="g.is_owner">
                 <span>{{ g.name }}</span>
                 <button class="btn-small" :class="{ 'btn-active': g.is_public }" @click="$emit('toggle-public', g)">
-                    {{ g.is_public ? '🌐 公開中' : '🔒 私人' }}
+                    {{ g.is_public ? '公開中' : '私人' }}
                 </button>
                 <div class="manage-actions">
-                    <button class="btn-small" @click="$emit('edit', g)">✏️ 編輯</button>
-                    <button class="btn-small btn-danger" @click="$emit('delete', g)">🗑️ 刪除</button>
+                    <button class="btn-small" @click="$emit('edit', g)">編輯</button>
+                    <button class="btn-small btn-danger" @click="$emit('delete', g)">刪除</button>
                 </div>
             </div>
             <p v-if="groups.filter(g=>g.is_owner).length === 0" style="color:var(--text-muted)">你還沒有建立任何群組。</p>

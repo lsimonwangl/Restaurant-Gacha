@@ -123,7 +123,7 @@ onMounted(() => {
 <template>
   <div class="explore-container">
     <div class="glass-panel" style="padding: 2rem; width: 100%; max-width: 1000px;">
-      <h2>🌏 探索社群群組</h2>
+      <h2>探索社群群組</h2>
       <p style="color: var(--text-muted); margin-bottom: 2rem;">看看其他人建立了什麼美食清單，收藏後即可在你的抽卡列表使用！</p>
 
       <div class="tabs">
@@ -132,21 +132,21 @@ onMounted(() => {
             :class="{ active: activeTab === 'explore' }"
             @click="switchTab('explore')"
         >
-            🌏 探索社群
+            探索社群
         </button>
         <button 
             class="tab-btn" 
             :class="{ active: activeTab === 'saved' }"
             @click="switchTab('saved')"
         >
-            ❤️ 我的收藏
+            我的收藏
         </button>
         <button 
             class="tab-btn" 
             :class="{ active: activeTab === 'shared' }"
             @click="switchTab('shared')"
         >
-            📤 我分享的群組
+            我分享的群組
         </button>
       </div>
 
@@ -168,7 +168,7 @@ onMounted(() => {
                 <span v-if="group.is_owner" class="badge-owner">我分享的</span>
                 <div v-else class="owner-info">
                     <img v-if="group.owner_avatar" :src="group.owner_avatar" class="owner-avatar">
-                    <span v-else class="owner-avatar-placeholder">👤</span>
+                    <span v-else class="owner-avatar-placeholder"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg></span>
                     <!-- Backend findSaved might not join User table for owner name. -->
                     <span class="group-owner">by {{ group.owner_name || '使用者' }}</span>
                 </div>
@@ -186,16 +186,16 @@ onMounted(() => {
             </div>
 
             <div class="group-stats" v-if="activeTab === 'explore'">
-                <span>🔥 {{ group.save_count }} 人收藏</span>
+                <span>{{ group.save_count }} 人收藏</span>
             </div>
 
             <div class="card-actions">
                 <button class="btn-secondary full-width" @click.stop="openDetails(group)">
-                    👁️ 查看內容
+                    查看內容
                 </button>
                 <button v-if="!group.is_owner || activeTab === 'saved'" class="btn-primary full-width" @click.stop="toggleSave(group)"
                         :class="{'btn-saved': group.is_saved_by_me || activeTab === 'saved'}">
-                    {{ (group.is_saved_by_me || activeTab === 'saved') ? '💔 取消收藏' : '❤️ 收藏' }}
+                    {{ (group.is_saved_by_me || activeTab === 'saved') ? '取消收藏' : '收藏' }}
                 </button>
             </div>
         </div>

@@ -61,7 +61,7 @@ const draw = async () => {
       </div>
       
       <button class="btn-primary draw-btn" @click="draw" :disabled="loading">
-        {{ loading ? '🔮 命運流轉中...' : '🎰 抽取午餐' }}
+        {{ loading ? '命運流轉中...' : '抽取午餐' }}
       </button>
 
       <div v-if="error" class="error-msg">{{ error }}</div>
@@ -71,7 +71,7 @@ const draw = async () => {
       <div class="card" :class="{ 'is-flipped': result }">
         <div class="card-face card-front">
            <div class="card-content">
-             ❓
+             
            </div>
         </div>
         <div class="card-face card-back" :class="result?.rarity_rolled">

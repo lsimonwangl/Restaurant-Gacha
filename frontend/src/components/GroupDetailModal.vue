@@ -108,7 +108,7 @@ watch(() => props.modelValue, (newVal) => {
                 <div v-if="group?.is_owner" class="badge-owner">我分享的</div>
                 <div v-else class="owner-info">
                     <img v-if="group?.owner_avatar" :src="group.owner_avatar" class="owner-avatar">
-                    <span v-else class="owner-avatar-placeholder">👤</span>
+                    <span v-else class="owner-avatar-placeholder"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg></span>
                     <span class="group-owner">by {{ group?.owner_name || '使用者' }}</span>
                 </div>
             </div>
@@ -131,7 +131,7 @@ watch(() => props.modelValue, (newVal) => {
                     >
                         <template #actions>
                             <button v-if="!group.is_owner" class="btn-small full-width" @click.stop="importOne(dish)">
-                                📥 匯入
+                                匯入
                             </button>
                         </template>
                     </DishCard>
@@ -139,7 +139,7 @@ watch(() => props.modelValue, (newVal) => {
             </div>
 
             <div class="modal-actions">
-            <button v-if="!group.is_owner" class="btn-primary" @click="importAll">📥 匯入所有餐廳</button>
+            <button v-if="!group.is_owner" class="btn-primary" @click="importAll">匯入所有餐廳</button>
             <button class="btn-secondary" @click="closeModal">關閉</button>
             </div>
         </div>

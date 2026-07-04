@@ -28,12 +28,12 @@ const closeModal = () => {
       
       <div v-else class="reviews-content">
           <div class="place-info">
-              <p v-if="place?.formatted_address">📍 {{ place.formatted_address }}</p>
-              <p v-if="place?.formatted_phone_number">📞 {{ place.formatted_phone_number }}</p>
+              <p v-if="place?.formatted_address">{{ place.formatted_address }}</p>
+              <p v-if="place?.formatted_phone_number">{{ place.formatted_phone_number }}</p>
               <p v-if="place?.rating" style="color: #f59e0b; font-weight: bold; font-size: 1.1rem; margin: 0.5rem 0;">
-                  {{ place.rating }} ⭐ <span style="font-size: 0.9rem; color: #94a3b8;">({{ place.user_ratings_total }} 則評論)</span>
+                  ★ {{ place.rating }} <span style="font-size: 0.9rem; color: #94a3b8;">({{ place.user_ratings_total }} 則評論)</span>
               </p>
-              <a v-if="place?.website" :href="place.website" target="_blank" style="color: #60a5fa; text-decoration: none; display: inline-block; margin-bottom: 0.5rem;">🌐 官方網站</a>
+              <a v-if="place?.website" :href="place.website" target="_blank" style="color: #60a5fa; text-decoration: none; display: inline-block; margin-bottom: 0.5rem;">官方網站</a>
           </div>
 
           <hr style="border: none; border-top: 1px solid rgba(255,255,255,0.1); margin: 1rem 0;">
@@ -44,7 +44,7 @@ const closeModal = () => {
                       <img :src="review.profile_photo_url" class="reviewer-avatar" onerror="this.style.display='none'">
                       <div>
                           <div class="reviewer-name">{{ review.author_name }}</div>
-                          <div class="review-rating">{{ '⭐'.repeat(review.rating) }} <span class="review-time">{{ review.relative_time_description }}</span></div>
+                          <div class="review-rating">{{ '★'.repeat(review.rating) }} <span class="review-time">{{ review.relative_time_description }}</span></div>
                       </div>
                   </div>
                   <p class="review-text">{{ review.text }}</p>

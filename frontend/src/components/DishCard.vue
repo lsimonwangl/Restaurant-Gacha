@@ -27,7 +27,9 @@ const handleExpand = (event) => {
        @click="handleExpand">
     <div class="card-image-wrapper">
       <img v-if="dish.image_url" :src="dish.image_url" alt="Food" class="card-img">
-      <div v-else class="card-img-placeholder">🍽️</div>
+      <div v-else class="card-img-placeholder">
+        <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M7 3v7a2 2 0 0 0 2 2v9"/><path d="M5 3v4M9 3v4"/><path d="M16 3c-1.5 1.5-2 4-2 6 0 1.5 1 3 2 3v9"/></svg>
+      </div>
       <span class="badge-overlay">{{ dish.rarity === 'common' ? '普通' : dish.rarity === 'rare' ? '稀有' : dish.rarity === 'epic' ? '史詩' : '傳說' }}</span>
     </div>
     
@@ -55,8 +57,8 @@ const handleExpand = (event) => {
         <div class="card-actions">
            <slot name="actions">
                <button class="btn-small" @click.stop="emit('add-to-group', dish)">加入群組</button>
-               <button class="btn-small btn-edit" @click.stop="emit('edit', dish)">✏️</button>
-               <button class="btn-small btn-danger" @click.stop="emit('delete', dish)">🗑️</button>
+               <button class="btn-small btn-edit" @click.stop="emit('edit', dish)">編輯</button>
+               <button class="btn-small btn-danger" @click.stop="emit('delete', dish)">刪除</button>
            </slot>
         </div>
       </div>

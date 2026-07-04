@@ -140,7 +140,7 @@ const filterByGroup = async (group) => {
         
         dishes.value = dishesData
     } catch(e) {
-        showTopNotification('❌ 無法取得群組餐廳', 'error')
+        showTopNotification('無法取得群組餐廳', 'error')
     } finally {
         loading.value = false
     }
@@ -313,7 +313,7 @@ const savePlaceDetailsToDb = async (dish, detail) => {
         if(detail.name) formData.set('name', detail.name) // Use set to overwrite if appended above
         
         // Debug Log
-        console.log('📦 Updating Dish:', dish.name)
+        console.log('Updating Dish:', dish.name)
         for (let [key, value] of formData.entries()) {
              console.log(` - ${key}:`, value)
         }
@@ -437,20 +437,20 @@ const updateAllRestaurants = async () => {
     
     isUpdatingAll.value = false
     isUpdatingAll.value = false
-    showTopNotification(`✅ 更新完成！成功更新 ${successCount} / ${targets.length} 間餐廳。`)
+    showTopNotification(`更新完成！成功更新 ${successCount} / ${targets.length} 間餐廳。`)
     fetchDishes() // Refresh list to show new data
 }
 
 const refreshPlaceInfo = async (dish) => {
-    if (!dish.place_id) return showTopNotification('❌ 此餐廳沒有連結 Google 地點，無法更新', 'error')
+    if (!dish.place_id) return showTopNotification('此餐廳沒有連結 Google 地點，無法更新', 'error')
     
     const success = await updateDishData(dish)
     if (success) {
-        showTopNotification('✅ 已更新最新資訊！')
+        showTopNotification('已更新最新資訊！')
         // Refresh current list item manually or re-fetch
         fetchDishes()
     } else {
-        showTopNotification('❌ 更新失敗，請稍後再試', 'error')
+        showTopNotification('更新失敗，請稍後再試', 'error')
     }
 }
 
@@ -465,9 +465,9 @@ const initPlacesService = async () => {
             placesMap = new window.google.maps.Map(hiddenMapDiv, { center: { lat: 0, lng: 0 }, zoom: 1 })
         }
         placesService = new window.google.maps.places.PlacesService(placesMap)
-        console.log('✅ PlacesService initialized')
+        console.log('PlacesService initialized')
     } catch (e) {
-        console.error('❌ Failed to init PlacesService:', e)
+        console.error('Failed to init PlacesService:', e)
     }
 }
 
@@ -495,14 +495,14 @@ const geocodeAddress = async (address) => {
             newDish.value.lat = location.lat()
             newDish.value.lng = location.lng()
             newDish.value.address = results[0].formatted_address
-            console.log('✅ 地址已定位:', newDish.value.address, newDish.value.lat, newDish.value.lng)
-            alert('✅ 地址定位成功！')
+            console.log('地址已定位:', newDish.value.address, newDish.value.lat, newDish.value.lng)
+            alert('地址定位成功！')
         } else {
-            alert('❌ 找不到該地址，請檢查是否輸入正確')
+            alert('找不到該地址，請檢查是否輸入正確')
         }
     } catch (e) {
-        console.error('❌ Geocoding failed:', e)
-        alert('❌ 地址定位失敗，請檢查網路或地址內容')
+        console.error('Geocoding failed:', e)
+        alert('地址定位失敗，請檢查網路或地址內容')
     }
 }
 
@@ -531,14 +531,14 @@ const geocodeEditAddress = async (address) => {
             editDishData.value.lng = location.lng()
             editDishData.value.address = results[0].formatted_address
             editDishData.value.place_id = null // 手動定位不帶 place_id
-            console.log('✅ 地址已定位:', editDishData.value.address, editDishData.value.lat, editDishData.value.lng)
-            alert('✅ 地址定位成功！')
+            console.log('地址已定位:', editDishData.value.address, editDishData.value.lat, editDishData.value.lng)
+            alert('地址定位成功！')
         } else {
-            alert('❌ 找不到該地址，請檢查是否輸入正確')
+            alert('找不到該地址，請檢查是否輸入正確')
         }
     } catch (e) {
-        console.error('❌ Geocoding failed:', e)
-        alert('❌ 地址定位失敗，請檢查網路或地址內容')
+        console.error('Geocoding failed:', e)
+        alert('地址定位失敗，請檢查網路或地址內容')
     }
 }
 
@@ -568,7 +568,7 @@ const refetchPlaceId = async () => {
     
     if (!hasNumber) {
         // 地址不完整，搜尋附近餐廳
-        console.log('🔍 地址不完整，搜尋附近餐廳:', editDishData.value.address)
+        console.log('地址不完整，搜尋附近餐廳:', editDishData.value.address)
         
         try {
             await initPlacesService()
@@ -579,31 +579,31 @@ const refetchPlaceId = async () => {
             
             placesService.textSearch(request, (results, status) => {
                 if (status === window.google.maps.places.PlacesServiceStatus.OK && results.length > 0) {
-                    console.log('✅ 找到', results.length, '家餐廳')
-                    console.log('📋 餐廳列表:', results.map(r => r.name))
+                    console.log('找到', results.length, '家餐廳')
+                    console.log('餐廳列表:', results.map(r => r.name))
                     editSearchResults.value = results
-                    console.log('✅ editSearchResults 已設置，長度:', editSearchResults.value.length)
+                    console.log('editSearchResults 已設置，長度:', editSearchResults.value.length)
                     // 使用 nextTick 確保 DOM 更新後再顯示 alert
                     nextTick(() => {
-                        console.log('🔄 nextTick 執行，列表應該已渲染')
-                        showTopNotification(`⚠️ 地址不完整，請從列表中選擇`)
+                        console.log('nextTick 執行，列表應該已渲染')
+                        showTopNotification(`地址不完整，請從列表中選擇`)
                     })
                 } else {
-                    console.warn('❌ 搜尋狀態:', status, '結果數量:', results?.length || 0)
+                    console.warn('搜尋狀態:', status, '結果數量:', results?.length || 0)
                     editSearchResults.value = []
-                    showTopNotification('❌ 找不到附近餐廳，請輸入完整地址', 'error')
+                    showTopNotification('找不到附近餐廳，請輸入完整地址', 'error')
                 }
             })
         } catch (e) {
-            console.error('❌ 搜尋失敗:', e)
-            showTopNotification('❌ 搜尋失敗，請檢查網路連線', 'error')
+            console.error('搜尋失敗:', e)
+            showTopNotification('搜尋失敗，請檢查網路連線', 'error')
         }
         return
     }
     
     // 地址完整，直接搜尋
     const query = `${editDishData.value.name} ${editDishData.value.address}`.trim()
-    console.log('🔍 搜尋餐廳資訊:', query)
+    console.log('搜尋餐廳資訊:', query)
     
     try {
         const detail = await fetchPlaceDetail(query)
@@ -613,17 +613,17 @@ const refetchPlaceId = async () => {
             editDishData.value.lng = detail.location.lng()
         }
         editDishData.value.address = detail.address || editDishData.value.address
-        console.log('✅ 找到餐廳資訊:', detail.name, detail.placeId)
-        showTopNotification('✅ 已找到餐廳資訊，儲存後將顯示完整詳情')
+        console.log('找到餐廳資訊:', detail.name, detail.placeId)
+        showTopNotification('已找到餐廳資訊，儲存後將顯示完整詳情')
         editSearchResults.value = [] // 清空搜尋結果
     } catch (e) {
-        console.warn('❌ 搜尋失敗:', e)
-        showTopNotification('❌ 找不到餐廳資訊，請確認名稱和地址正確', 'error')
+        console.warn('搜尋失敗:', e)
+        showTopNotification('找不到餐廳資訊，請確認名稱和地址正確', 'error')
     }
 }
 
 const selectEditPlace = (place) => {
-    console.log('📍 選擇餐廳:', place)
+    console.log('選擇餐廳:', place)
     editDishData.value.name = place.name || editDishData.value.name
     editDishData.value.address = place.formatted_address || place.name || ''
     editDishData.value.place_id = place.place_id || null
@@ -632,7 +632,7 @@ const selectEditPlace = (place) => {
         editDishData.value.lng = place.geometry.location.lng()
     }
     editSearchResults.value = [] // 清空搜尋結果
-    console.log('✅ 餐廳資訊已填入')
+    console.log('餐廳資訊已填入')
 }
 
 const searchRestaurants = async () => {
@@ -651,7 +651,7 @@ const searchRestaurants = async () => {
         }
         placesService.textSearch(request, (results, status) => {
             if (status === window.google.maps.places.PlacesServiceStatus.OK) {
-                console.log('✅ Found ' + results.length + ' results')
+                console.log('Found ' + results.length + ' results')
                 // Add distances to search results
                 let resultsWithDistance = results.map(result => {
                     if (result.geometry && result.geometry.location && userLocation.value) {
@@ -667,12 +667,12 @@ const searchRestaurants = async () => {
                 })
                 searchResults.value = resultsWithDistance
             } else {
-                console.warn('⚠️ Search status:', status)
+                console.warn('Search status:', status)
                 searchResults.value = []
             }
         })
     } catch (e) {
-        console.error('❌ Search failed:', e)
+        console.error('Search failed:', e)
     } finally {
         searching.value = false
     }
@@ -680,7 +680,7 @@ const searchRestaurants = async () => {
 
 const selectPlace = async (place) => {
     try {
-        console.log('📍 Selecting place:', place)
+        console.log('Selecting place:', place)
         newDish.value.name = place.name || ''
         newDish.value.address = place.formatted_address || place.name || ''
         newDish.value.place_id = place.place_id || null // 儲存 place_id
@@ -699,10 +699,10 @@ const selectPlace = async (place) => {
         // Clear search results after selection
         searchResults.value = []
         searchQuery.value = ''
-        console.log('✅ Place info filled successfully')
+        console.log('Place info filled successfully')
         
     } catch (e) {
-        console.error('❌ Error selecting place:', e)
+        console.error('Error selecting place:', e)
     }
 }
 
@@ -732,7 +732,7 @@ const createDish = async () => {
     )
     
     if (duplicate) {
-        alert(`⚠️ 已經有此餐廳了\n名稱: ${duplicate.name}\n地址: ${duplicate.address || '未設定'}`)
+        alert(`已經有此餐廳了\n名稱: ${duplicate.name}\n地址: ${duplicate.address || '未設定'}`)
         // 清除表單
         newDish.value = { name: '', description: '', rarity: 'common', address: '', lat: null, lng: null, place_id: null, image_url: null }
         selectedFile.value = null
@@ -807,10 +807,10 @@ const addToGroup = async () => {
         await groupsApi.addDish(selectedGroupId.value, selectedDish.value.id)
         showAddToGroup.value = false
         // Show Top Notification
-        showTopNotification('✅ 加入成功') // Text only
+        showTopNotification('加入成功') // Text only
         fetchDishes()
     } catch (e) {
-        showTopNotification('❌ 加入失敗: ' + (e.response?.data?.message || e.message), 'error')
+        showTopNotification('加入失敗: ' + (e.response?.data?.message || e.message), 'error')
     }
 }
 
@@ -819,9 +819,9 @@ const deleteDish = async(dish) => {
     try {
         await dishesApi.delete(dish.id);
         fetchDishes(); // Refresh list
-        showTopNotification('🗑️ 已刪除餐廳')
+        showTopNotification('已刪除餐廳')
     } catch (e) {
-        showTopNotification('❌ 刪除失敗: ' + (e.response?.data?.message || e.message), 'error')
+        showTopNotification('刪除失敗: ' + (e.response?.data?.message || e.message), 'error')
     }
 }
 
@@ -890,9 +890,9 @@ const updateGroup = async () => {
         // Update local list
         const idx = groups.value.findIndex(g => g.id === editGroupData.value.id)
         if (idx !== -1) groups.value[idx] = { ...groups.value[idx], ...editGroupData.value }
-        showTopNotification('✅ 群組已更新')
+        showTopNotification('群組已更新')
     } catch(e) {
-        showTopNotification('❌ 更新失敗: ' + (e.response?.data?.message || e.message), 'error')
+        showTopNotification('更新失敗: ' + (e.response?.data?.message || e.message), 'error')
     }
 }
 
@@ -902,9 +902,9 @@ const deleteGroup = async (group) => {
         await groupsApi.delete(group.id)
         groups.value = groups.value.filter(g => g.id !== group.id)
         if (selectedGroupFilter.value === group.id) selectedGroupFilter.value = null
-        showTopNotification('🗑️ 已刪除群組')
+        showTopNotification('已刪除群組')
     } catch(e) {
-        showTopNotification('❌ 刪除失敗: ' + (e.response?.data?.message || e.message), 'error')
+        showTopNotification('刪除失敗: ' + (e.response?.data?.message || e.message), 'error')
     }
 }
 
@@ -943,9 +943,9 @@ const updateDish = async () => {
         showEditDish.value = false
         showEditDish.value = false
         fetchDishes()
-        showTopNotification('✅ 餐廳已更新')
+        showTopNotification('餐廳已更新')
     } catch (e) {
-        showTopNotification('❌ 更新失敗: ' + (e.response?.data?.message || e.message), 'error')
+        showTopNotification('更新失敗: ' + (e.response?.data?.message || e.message), 'error')
     } finally {
         uploading.value = false
     }
@@ -980,11 +980,11 @@ fetchGroups()
       <h2>我的餐廳</h2>
       
       <div class="actions" style="margin-bottom: 1rem; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
-        <button class="btn-primary" @click="showCreateDish = true">➕ 新增餐廳</button>
-        <button class="btn-secondary" @click="showCreateGroup = true">📁 新增群組</button>
-        <button v-if="groups.length > 0" class="btn-small" @click="showManageGroups = true">⚙️ 管理群組</button>
+        <button class="btn-primary" @click="showCreateDish = true">新增餐廳</button>
+        <button class="btn-secondary" @click="showCreateGroup = true">新增群組</button>
+        <button v-if="groups.length > 0" class="btn-small" @click="showManageGroups = true">管理群組</button>
         <button class="btn-small btn-highlight" @click="updateAllRestaurants" :disabled="isUpdatingAll">
-            {{ isUpdatingAll ? `更新中 (${updateProgress.current}/${updateProgress.total})...` : '🔄 更新所有資料' }}
+            {{ isUpdatingAll ? `更新中 (${updateProgress.current}/${updateProgress.total})...` : '更新所有資料' }}
         </button>
         
         <div v-if="groups.length > 0" class="group-list-display">
@@ -995,7 +995,7 @@ fetchGroups()
                   @click="filterByGroup(g)">
                   {{ g.name }}
             </span>
-            <button v-if="selectedGroupFilter" class="btn-small" style="margin-left: 0.5rem;" @click="selectedGroupFilter = null; fetchDishes()">❌ 清除篩選</button>
+            <button v-if="selectedGroupFilter" class="btn-small" style="margin-left: 0.5rem;" @click="selectedGroupFilter = null; fetchDishes()">清除篩選</button>
         </div>
       </div>
 
@@ -1035,7 +1035,7 @@ fetchGroups()
                             <div v-if="placeDetail.photoUrl" class="info-photo">
                                 <img :src="placeDetail.photoUrl" alt="place photo">
                             </div>
-                            <div v-else class="info-photo-placeholder">🍽️</div>
+                            <div v-else class="info-photo-placeholder"></div>
                             
                             <div style="display: flex; justify-content: space-between; align-items: start;">
                                 <h3 class="info-title">{{ placeDetail.name }}</h3>
@@ -1044,17 +1044,17 @@ fetchGroups()
                                         class="btn-small" 
                                         title="從 Google 更新最新資訊"
                                         style="font-size: 0.8rem; padding: 2px 6px;">
-                                    🔄 更新
+                                    更新
                                 </button>
                             </div>
                             
                             <div class="info-rating" v-if="placeDetail.rating">
-                                <span class="stars">⭐ {{ placeDetail.rating }}</span>
+                                <span class="stars">★ {{ placeDetail.rating }}</span>
                                 <span v-if="placeDetail.reviewCount" class="review-count">({{ placeDetail.reviewCount }} 則評論)</span>
                             </div>
                             
-                            <p class="info-address">📍 {{ placeDetail.address || '無地址資料' }}</p>
-                            <p v-if="placeDetail.phone" class="info-line">📞 {{ placeDetail.phone }}</p>
+                            <p class="info-address">{{ placeDetail.address || '無地址資料' }}</p>
+                            <p v-if="placeDetail.phone" class="info-line">{{ placeDetail.phone }}</p>
                             
                             <div v-if="placeDetail.openingHours" class="info-hours">
                                 <p class="hours-title">營業時間</p>
@@ -1081,7 +1081,7 @@ fetchGroups()
         
         <!-- Google Places Search -->
         <div class="search-section">
-          <label>🔍 搜尋餐廳</label>
+          <label>搜尋餐廳</label>
           <div style="display: flex; gap: 0.5rem;">
             <input v-model="searchQuery" placeholder="輸入餐廳名稱" class="input-field" style="flex: 1;">
             <button class="btn-primary" @click="searchRestaurants" :disabled="searching">
@@ -1094,7 +1094,7 @@ fetchGroups()
             <div v-for="(result, idx) in searchResults" :key="idx" class="search-result-item" @click="selectPlace(result)">
               <div style="font-weight: bold;">{{ result.name }}</div>
               <div style="font-size: 0.85rem; color: var(--text-muted);">{{ result.formatted_address }}</div>
-              <div v-if="result.distance !== null" style="font-size: 0.8rem; color: var(--accent); font-weight: 500;">📍 {{ result.distance }} km</div>
+              <div v-if="result.distance !== null" style="font-size: 0.8rem; color: var(--accent); font-weight: 500;">{{ result.distance }} km</div>
             </div>
           </div>
         </div>
@@ -1109,7 +1109,7 @@ fetchGroups()
         <div style="display: flex; gap: 0.5rem;">
           <input v-model="newDish.address" @input="onCreateAddressInput" placeholder="地址（搜尋後會自動填入，可手動修改）" class="input-field" style="flex: 1;">
           <button class="btn-primary" @click="geocodeAddress(newDish.address)" style="white-space: normal; line-height: 1.3; padding: 0.5rem 0.8rem;">
-            📍 定位<br><span style="font-size: 0.8em;">顯示地圖</span>
+            定位<br><span style="font-size: 0.8em;">顯示地圖</span>
           </button>
         </div>
 
@@ -1117,7 +1117,7 @@ fetchGroups()
         <div class="file-upload-group">
             <label>餐廳圖片{{ selectedFile ? '（已選）' : '' }}:</label>
             <input type="file" @change="handleFileUpload" accept="image/*" class="input-field file-input">
-            <small v-if="selectedFile" style="color: var(--primary-color);">✅ {{ selectedFile.name }}</small>
+            <small v-if="selectedFile" style="color: var(--primary-color);">{{ selectedFile.name }}</small>
         </div>
 
         <select v-model="newDish.rarity" class="input-field">
@@ -1181,19 +1181,19 @@ fetchGroups()
         <div style="display: flex; gap: 0.5rem;">
           <input v-model="editDishData.address" @input="onEditAddressInput" placeholder="地址" class="input-field" style="flex: 1;">
           <button class="btn-primary" @click="geocodeEditAddress(editDishData.address)" style="white-space: normal; line-height: 1.3; padding: 0.5rem 0.8rem;">
-            📍 定位<br><span style="font-size: 0.8em;">顯示地圖</span>
+            定位<br><span style="font-size: 0.8em;">顯示地圖</span>
           </button>
         </div>
-        <button class="btn-secondary" @click="refetchPlaceId" style="width: 100%;">🔍 重新搜尋餐廳資訊（恢復評分、電話等）</button>
+        <button class="btn-secondary" @click="refetchPlaceId" style="width: 100%;">重新搜尋餐廳資訊（恢復評分、電話等）</button>
         
         <!-- Edit Search Results List -->
         <div v-if="editSearchResults.length > 0" style="border: 2px solid var(--primary-color); background: rgba(0,0,0,0.3); padding: 1rem; border-radius: 8px; margin: 1rem 0;">
-          <div style="font-weight: bold; margin-bottom: 0.5rem; color: var(--primary-color); font-size: 1.1rem;">✅ 選擇正確的餐廳 (共 {{ editSearchResults.length }} 家)：</div>
+          <div style="font-weight: bold; margin-bottom: 0.5rem; color: var(--primary-color); font-size: 1.1rem;">選擇正確的餐廳 (共 {{ editSearchResults.length }} 家)：</div>
           <div style="max-height: 400px; overflow-y: auto; padding-right: 0.5rem;">
             <div v-for="(result, idx) in editSearchResults" :key="idx" @click="selectEditPlace(result)" style="cursor: pointer; padding: 1rem; background: rgba(255,255,255,0.08); border-radius: 6px; margin-bottom: 0.8rem; border: 1px solid rgba(255,255,255,0.2); transition: all 0.2s; min-height: 60px;">
               <div style="font-weight: bold; font-size: 1rem; margin-bottom: 0.3rem;">{{ result.name }}</div>
               <div style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 0.2rem;">{{ result.formatted_address }}</div>
-              <div v-if="result.rating" style="font-size: 0.85rem; color: var(--accent);">⭐ {{ result.rating }} ({{ result.user_ratings_total }} 則評論)</div>
+              <div v-if="result.rating" style="font-size: 0.85rem; color: var(--accent);">★ {{ result.rating }} ({{ result.user_ratings_total }} 則評論)</div>
             </div>
           </div>
         </div>
@@ -1228,11 +1228,11 @@ fetchGroups()
             <div v-for="g in groups" :key="g.id" class="manage-item" v-show="g.is_owner">
                 <span>{{ g.name }}</span>
                 <button class="btn-small" :class="{ 'btn-active': g.is_public }" @click="toggleGroupPublic(g)">
-                    {{ g.is_public ? '🌐 公開中' : '🔒 私人' }}
+                    {{ g.is_public ? '公開中' : '私人' }}
                 </button>
                 <div class="manage-actions">
-                    <button class="btn-small" @click="openEditGroup(g)">✏️ 編輯</button>
-                    <button class="btn-small btn-danger" @click="deleteGroup(g)">🗑️ 刪除</button>
+                    <button class="btn-small" @click="openEditGroup(g)">編輯</button>
+                    <button class="btn-small btn-danger" @click="deleteGroup(g)">刪除</button>
                 </div>
             </div>
             <p v-if="groups.filter(g=>g.is_owner).length === 0" style="color:var(--text-muted)">你還沒有建立任何群組。</p>

@@ -102,7 +102,7 @@ const deleteAccount = async () => {
 <template>
   <div class="profile-container">
     <div class="glass-panel profile-card">
-      <h2>👤 個人頁面</h2>
+      <h2>個人頁面</h2>
       
       <!-- Feedback Messages -->
       <div v-if="message" class="alert success">{{ message }}</div>
@@ -152,7 +152,7 @@ const deleteAccount = async () => {
 
     <!-- Security Section -->
     <div class="glass-panel security-card">
-        <h3>🔒 帳號安全</h3>
+        <h3>帳號安全</h3>
         <form @submit.prevent="changePassword" class="security-form">
             <div class="form-group">
                 <label>舊密碼 <span class="required-asterisk">*</span></label>
@@ -168,7 +168,7 @@ const deleteAccount = async () => {
 
     <!-- Danger Zone -->
     <div class="glass-panel danger-card">
-        <h3>🚨 危險區域</h3>
+        <h3>危險區域</h3>
         <p>刪除帳號是不可逆的，您所有的資料 (餐廳、群組) 都將被刪除。</p>
         
         <button v-if="!showDeleteConfirm" @click="showDeleteConfirm = true" class="btn-danger">

@@ -58,7 +58,9 @@ const isFullWidthPage = computed(() => ['/nearby'].includes(route.path))
       <div v-else class="user-menu">
          <RouterLink to="/profile" class="profile-link">
              <img v-if="authStore.user?.avatar_url" :src="authStore.user.avatar_url" class="nav-avatar">
-             <span v-else class="nav-avatar-placeholder">👤</span>
+             <span v-else class="nav-avatar-placeholder">
+               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+             </span>
              <span class="nav-username">{{ authStore.user?.name }}</span>
          </RouterLink>
          <div class="divider"></div>
@@ -80,7 +82,7 @@ const isFullWidthPage = computed(() => ['/nearby'].includes(route.path))
     :class="{ 'expanded': isVisitExpanded }" 
     @click="toggleVisitBadge"
   >
-    <span class="visit-icon">👀</span>
+    <svg class="visit-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/></svg>
     <span class="visit-text">瀏覽人數:</span>
     <span>{{ dailyVisits }}</span>
   </div>
@@ -112,8 +114,8 @@ const isFullWidthPage = computed(() => ['/nearby'].includes(route.path))
   transition: transform 0.2s;
 }
 
-.logo-link:hover {
-  transform: scale(1.05);
+.logo-link:hover .logo-text {
+  color: var(--primary-color);
 }
 .logo-image {
   height: 60px; /* Increased size */
@@ -123,16 +125,12 @@ const isFullWidthPage = computed(() => ['/nearby'].includes(route.path))
 }
 
 .logo-text {
-  font-size: 1.5rem;
-  font-weight: 800;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 600;
   color: var(--text-main);
   margin-left: 0.8rem;
-  letter-spacing: 1px;
-  /* Optional: Add gradient if desired, matching original style */
-  background: linear-gradient(to right, #fff, #94a3b8);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  letter-spacing: 0.2em;
 }
 
 nav {
@@ -159,10 +157,8 @@ nav {
   bottom: -4px;
   left: 0;
   width: 100%;
-  height: 2px;
+  height: 1px;
   background: var(--primary-color);
-  box-shadow: 0 0 8px var(--primary-color);
-  border-radius: 2px;
 }
 
 .user-menu {
@@ -198,11 +194,11 @@ nav {
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(236, 231, 221, 0.08);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.2rem;
+    color: var(--text-muted);
 }
 
 .nav-username {
@@ -263,27 +259,21 @@ nav {
   align-items: center;
   gap: 6px;
   padding: 8px 16px;
-  background: rgba(30, 41, 59, 0.8); /* Darker background for floating */
+  background: var(--card-bg);
   backdrop-filter: blur(8px);
-  border-radius: 20px;
+  border-radius: 2px;
   font-size: 0.85rem;
   color: var(--text-muted);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-  transition: all 0.3s ease;
-  opacity: 0.8; /* Slightly transparent to not be too attention grabbing */
+  border: var(--glass-border);
+  box-shadow: var(--shadow-sm);
+  transition: color 0.2s, border-color 0.2s;
   cursor: pointer;
 }
 
-.visit-badge:hover {
-  opacity: 1;
-  transform: translateY(-2px);
-  background: rgba(30, 41, 59, 0.95);
+.visit-badge:hover,
+.visit-badge.expanded {
   color: var(--text-main);
-}
-
-.visit-icon {
-  font-size: 1rem;
+  border-color: rgba(201, 165, 92, 0.4);
 }
 
 .visit-text {
@@ -291,34 +281,12 @@ nav {
   overflow: hidden;
   opacity: 0;
   white-space: nowrap;
-  transition: all 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55); /* Bouncy transition */
+  transition: max-width 0.3s ease, opacity 0.3s ease;
 }
 
-/* Toggle expansion on click state */
 .visit-badge.expanded .visit-text {
   max-width: 100px;
   opacity: 1;
   margin-right: 4px;
-}
-
-/* Jelly Animation */
-.visit-badge:active {
-  transform: scale(0.95);
-}
-
-.visit-badge.expanded {
-  background: rgba(30, 41, 59, 0.95);
-  color: var(--text-main);
-  animation: jelly 0.6s ease-in-out both;
-}
-
-@keyframes jelly {
-  0% { transform: scale(1, 1); }
-  30% { transform: scale(1.25, 0.75); }
-  40% { transform: scale(0.75, 1.25); }
-  50% { transform: scale(1.15, 0.85); }
-  65% { transform: scale(0.95, 1.05); }
-  75% { transform: scale(1.05, 0.95); }
-  100% { transform: scale(1, 1); }
 }
 </style>

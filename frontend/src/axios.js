@@ -2,7 +2,7 @@ import axios from 'axios';
 
 const instance = axios.create({
     baseURL: '/api', // Use relative path for Docker/Nginx
-    timeout: 5000,
+    timeout: 15000, // radar scan and batch updates are slow; 5s was too aggressive
 });
 
 // Add a request interceptor to insert auth token

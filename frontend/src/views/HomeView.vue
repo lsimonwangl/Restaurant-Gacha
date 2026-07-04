@@ -141,21 +141,21 @@ onMounted(async () => {
   <div class="dashboard">
     <!-- Floating Background Elements -->
     <div class="background-shapes">
-        <span class="shape shape-1">🍕</span>
-        <span class="shape shape-2">🍣</span>
-        <span class="shape shape-3">🍜</span>
-        <span class="shape shape-4">🍔</span>
-        <span class="shape shape-5">🍦</span>
-        <span class="shape shape-6">🍱</span>
+        <span class="shape shape-1"></span>
+        <span class="shape shape-2"></span>
+        <span class="shape shape-3"></span>
+        <span class="shape shape-4"></span>
+        <span class="shape shape-5"></span>
+        <span class="shape shape-6"></span>
     </div>
 
     <div class="glass-panel hero">
-      <h1>👋 嗨，{{ authStore.user?.name || '美食家' }}</h1>
+      <h1>嗨，{{ authStore.user?.name || '美食家' }}</h1>
       <p style="color: var(--secondary-color); font-size: 1.2rem;">{{ greeting }}</p>
       
       <div class="action-buttons" style="margin-top: 2rem;">
         <RouterLink to="/gacha" class="btn-primary" style="font-size: 1.2rem; padding: 1rem 2rem; text-decoration: none;">
-          🎲 開始抽卡
+          開始抽卡
         </RouterLink>
       </div>
     </div>
@@ -164,17 +164,17 @@ onMounted(async () => {
       <!-- 1. Achievements Dashboard (New) -->
       <div class="glass-panel stat-card dashboard-card">
           <div class="card-header-row">
-            <h3>🏆 成就紀錄</h3>
+            <h3>成就紀錄</h3>
           </div>
           <div class="dashboard-stats">
               <div class="stat-item">
                   <span class="stat-value highlight">{{ userStats.currentStreak }}<small>天</small></span>
-                  <span class="stat-label">🔥 連續登入</span>
+                  <span class="stat-label">連續登入</span>
               </div>
               <div class="stat-divider"></div>
               <div class="stat-item">
                   <span class="stat-value">{{ userStats.totalLoginDays }}<small>天</small></span>
-                  <span class="stat-label">📅 總登入</span>
+                  <span class="stat-label">總登入</span>
               </div>
           </div>
       </div>
@@ -182,13 +182,13 @@ onMounted(async () => {
       <!-- 2. Today's Fortune (Modified) -->
       <div class="glass-panel stat-card fortune-card">
         <div class="card-header-row">
-            <h3>🔥 今日運勢</h3>
+            <h3>今日運勢</h3>
         </div>
         
         <div v-if="lastDraw" class="fortune-content">
            <div class="fortune-image-wrapper">
              <img v-if="lastDraw.image_url" :src="lastDraw.image_url" class="fortune-img">
-             <span v-else class="no-img-placeholder">🍲</span>
+             <span v-else class="no-img-placeholder"></span>
              
              <!-- Rarity Badge Overlay -->
              <span class="rarity-tag" :class="lastDraw.rarity">
@@ -202,7 +202,7 @@ onMounted(async () => {
            </div>
         </div>
         <div v-else class="stat-content-centered empty-state">
-            <span class="empty-icon">❓</span>
+            <span class="empty-icon"></span>
             <p style="color: var(--text-muted); margin: 0.5rem 0 1.5rem;">尚未抽卡</p>
             <button @click="quickDraw" :disabled="drawing" class="btn-small">
                 {{ drawing ? '抽卡中...' : '快來抽一張' }}
@@ -212,7 +212,7 @@ onMounted(async () => {
 
       <!-- 3. Collection Stats -->
       <div class="glass-panel stat-card">
-        <h3>⭐ 餐廳圖鑑</h3>
+        <h3>餐廳圖鑑</h3>
         <div class="stat-content-centered">
             <p style="font-size: 3rem; font-weight: 800; line-height: 1; margin-bottom: 0.5rem; background: linear-gradient(to right, #fbbf24, #d97706); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
                 {{ dishCount }}
@@ -222,7 +222,7 @@ onMounted(async () => {
             <div class="mini-gallery" v-if="dishes.length > 0">
             <div v-for="dish in dishes.slice(0, 9)" :key="dish.id" class="mini-thumb">
                 <img v-if="dish.image_url" :src="dish.image_url" :title="dish.name">
-                <span v-else class="no-img">🍽️</span>
+                <span v-else class="no-img"></span>
             </div>
             <div v-if="dishes.length > 9" class="mini-thumb more">
                 +{{ dishes.length - 9 }}
@@ -264,16 +264,19 @@ onMounted(async () => {
 
 .shape {
     position: absolute;
-    font-size: 3rem;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201, 165, 92, 0.35), transparent 70%);
     opacity: 0.15;
     animation: float 20s infinite linear;
 }
 
 .shape-1 { top: 10%; left: 10%; animation-duration: 25s; }
-.shape-2 { top: 20%; right: 20%; animation-duration: 30s; animation-delay: -5s; font-size: 5rem; }
+.shape-2 { top: 20%; right: 20%; animation-duration: 30s; animation-delay: -5s; width: 200px; height: 200px; }
 .shape-3 { bottom: 30%; left: 15%; animation-duration: 22s; animation-delay: -10s; }
-.shape-4 { bottom: 10%; right: 10%; animation-duration: 28s; animation-delay: -15s; font-size: 4rem; }
-.shape-5 { top: 50%; left: 50%; animation-duration: 35s; font-size: 6rem; opacity: 0.1; }
+.shape-4 { bottom: 10%; right: 10%; animation-duration: 28s; animation-delay: -15s; width: 160px; height: 160px; }
+.shape-5 { top: 50%; left: 50%; animation-duration: 35s; width: 240px; height: 240px; opacity: 0.1; }
 .shape-6 { top: 80%; left: 40%; animation-duration: 20s; }
 
 @keyframes float {

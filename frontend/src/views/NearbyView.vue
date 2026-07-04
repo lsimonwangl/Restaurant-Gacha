@@ -123,10 +123,10 @@ const saveToDatabase = async (place) => {
             headers: { 'Content-Type': 'multipart/form-data' }
         })
         
-        alert('✅ 匯入成功！')
+        alert('匯入成功！')
     } catch (e) {
         console.error(e)
-        alert('❌ 匯入失敗: ' + (e.response?.data?.message || e.message))
+        alert('匯入失敗: ' + (e.response?.data?.message || e.message))
     } finally {
         saving.value = false
     }
@@ -190,7 +190,7 @@ const updateMarkers = () => {
         })
 
         marker.addListener('click', () => {
-            const ratingStars = '⭐'.repeat(Math.round(place.rating || 0))
+            const ratingStars = '★'.repeat(Math.round(place.rating || 0))
             
             // Get photo URL if available
             const photoUrl = (place.photos && place.photos.length > 0) 
@@ -202,7 +202,7 @@ const updateMarkers = () => {
                 : ''
 
             // Price level display
-            const priceLevel = place.price_level ? '💰'.repeat(place.price_level) : ''
+            const priceLevel = place.price_level ? '$'.repeat(place.price_level) : ''
 
             const content = `
                 <div style="color: #333; padding: 5px; max-width: 220px;">
@@ -214,9 +214,9 @@ const updateMarkers = () => {
                     </div>
                     <p style="margin: 0 0 8px 0; font-size: 0.9em; color: #555;">${place.vicinity}</p>
                     <div style="display: flex; gap: 5px; margin-top: 8px; flex-wrap: wrap;">
-                         <button id="btn-reviews-${place.place_id}" style="width: 100%; background: #6366f1; color: white; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 0.9rem; margin-bottom: 4px;">💬 查看評論</button>
-                        <a href="https://www.google.com/maps/dir/?api=1&destination=${place.geometry.location.lat()},${place.geometry.location.lng()}" target="_blank" style="flex: 1; text-align: center; background: #3b82f6; color: white; padding: 6px 10px; border-radius: 4px; text-decoration: none; font-size: 0.9rem;">📍 導航</a>
-                        <button id="btn-save-${place.place_id}" style="flex: 1; background: #10b981; color: white; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 0.9rem;">📥 匯入</button>
+                         <button id="btn-reviews-${place.place_id}" style="width: 100%; background: #c9a55c; color: #1b1608; font-weight: 600; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 0.9rem; margin-bottom: 4px;">查看評論</button>
+                        <a href="https://www.google.com/maps/dir/?api=1&destination=${place.geometry.location.lat()},${place.geometry.location.lng()}" target="_blank" style="flex: 1; text-align: center; background: #3b82f6; color: white; padding: 6px 10px; border-radius: 4px; text-decoration: none; font-size: 0.9rem;">導航</a>
+                        <button id="btn-save-${place.place_id}" style="flex: 1; background: #10b981; color: white; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 0.9rem;">匯入</button>
                     </div>
                 </div>
             `
@@ -342,7 +342,7 @@ const triggerSearch = (location) => {
     // Let's apply it always, but maybe restrict radius for offsets?
     // Actually, simply calling performSearch for all points is fine. The deduplication logic handles overlaps.
 
-    console.log(`📡 Initiating Radar Scan on ${scanPoints.length} points...`)
+    console.log(`Initiating Radar Scan on ${scanPoints.length} points...`)
 
     scanPoints.forEach(point => {
         typesToSearch.forEach(type => {
@@ -366,7 +366,7 @@ watch(maxPrice, () => {
 
 watch(useDeepSearch, () => {
     if (currentLocation) {
-        console.log('🔄 Toggling Deep Search mode...')
+        console.log('Toggling Deep Search mode...')
         triggerSearch(currentLocation)
     }
 })
@@ -436,10 +436,10 @@ const initMap = async (lat, lng) => {
 
         // SMART CACHE CHECK
         if (nearbyStore.shouldRefresh(currentLocation)) {
-             console.log('🌍 New location detected (or cache expired), triggering search...')
+             console.log('New location detected (or cache expired), triggering search...')
              triggerSearch(currentLocation)
         } else {
-             console.log('💾 Using cached restaurant data')
+             console.log('Using cached restaurant data')
              nearbyRestaurants.value = nearbyStore.restaurants
              updateMarkers()
              loading.value = false
@@ -459,7 +459,7 @@ const refreshLocation = () => {
     
     getPreciseLocation()
         .then((position) => {
-            console.log('🔄 Manual refresh: location updated')
+            console.log('Manual refresh: location updated')
             currentLocation = { lat: position.coords.latitude, lng: position.coords.longitude }
             // Force search and update cache
             triggerSearch(currentLocation)
@@ -512,7 +512,7 @@ onMounted(async () => {
         <!-- Control Panel -->
         <div class="controls glass-panel">
             <div class="header-text">
-                <h2>🔎 探索美食</h2>
+                <h2>探索美食</h2>
                 <span class="subtitle">搜尋附近 1.5km 的餐廳</span>
             </div>
 
@@ -549,17 +549,17 @@ onMounted(async () => {
 
             <!-- Manually Refresh Button -->
             <button class="btn-refresh" @click="refreshLocation" v-if="!loading">
-                <span>📍</span> 重新整理位置
+                <span></span> 重新整理位置
             </button>
 
             <!-- Pagination Button -->
             <button v-if="nextPageToken && !loading" class="btn-load-more" @click="loadMoreResults">
-                ➕ 載入更多
+                載入更多
             </button>
 
             <!-- Mobile Toggle Button -->
             <button class="toggle-btn" v-if="isMobile" @click="isExpanded = !isExpanded">
-                {{ isExpanded ? '🔽 收起篩選' : '🔼 展開篩選' }}
+                {{ isExpanded ? '收起篩選' : '展開篩選' }}
             </button>
         </div>
 
@@ -569,7 +569,7 @@ onMounted(async () => {
         </div>
 
         <div v-if="error" class="error-banner">
-            ⚠️ {{ error }}
+            {{ error }}
         </div>
 
         <div ref="mapContainer" class="map-container"></div>
@@ -577,7 +577,7 @@ onMounted(async () => {
         <!-- Filter Feedback -->
         <div v-if="nearbyRestaurants.length > 0 && markers.length === 0" class="no-match-overlay">
             <div class="glass-panel" style="padding: 1rem 2rem; text-align: center;">
-                <p style="margin: 0; font-size: 1.1rem;">沒有符合評分條件的餐廳 😅</p>
+                <p style="margin: 0; font-size: 1.1rem;">沒有符合評分條件的餐廳 </p>
                 <button @click="minRating = 0" style="margin-top: 0.5rem; background: var(--primary-color); border: none; padding: 0.5rem 1rem; border-radius: 8px; color: white; cursor: pointer;">
                     顯示所有餐廳
                 </button>
