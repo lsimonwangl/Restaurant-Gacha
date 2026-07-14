@@ -105,7 +105,7 @@ const isFullWidthPage = computed(() => ['/nearby'].includes(route.path))
     overflow: hidden; /* Ensure no scrollbars from map */
 }
 .navbar {
-  padding: 1.4rem 3rem;
+  padding: 1rem 3rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -231,7 +231,7 @@ nav {
 
 .container {
   flex: 1;
-  padding: 2rem 1rem;
+  padding: 1.25rem 1rem;
   max-width: 1200px;
   margin: 0 auto;
   width: 100%;
@@ -257,7 +257,7 @@ nav {
 
 .app-footer {
   text-align: center;
-  padding: 2rem 1.5rem;
+  padding: 1.1rem 1.5rem;
   color: var(--text-muted);
   font-size: 0.7rem;
   letter-spacing: 0.25em;

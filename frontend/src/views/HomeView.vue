@@ -205,7 +205,7 @@ onMounted(async () => {
            </div>
         </div>
         <div v-else class="stat-content-centered empty-state">
-            <p style="color: var(--text-muted); margin: 0.5rem 0 1.5rem;">尚未抽卡</p>
+            <p style="color: var(--text-muted); margin: 0.25rem 0 1rem;">尚未抽卡</p>
             <button @click="quickDraw" :disabled="drawing" class="btn-small">
                 {{ drawing ? '抽卡中...' : '快來抽一張' }}
             </button>
@@ -220,7 +220,7 @@ onMounted(async () => {
         </div>
         <div class="stat-content-centered">
             <p class="big-number">{{ dishCount }}</p>
-            <p class="stat-label" style="margin-bottom: 2rem;">收錄餐廳數</p>
+            <p class="stat-label" style="margin-bottom: 1rem;">收錄餐廳數</p>
             
             <div class="mini-gallery" v-if="dishes.length > 0">
             <div v-for="dish in dishes.slice(0, 9)" :key="dish.id" class="mini-thumb">
@@ -248,16 +248,16 @@ onMounted(async () => {
 /* 開放式編輯排版：無框、靠左、大級距 */
 .hero {
   text-align: left;
-  padding: 5rem 0 3rem;
+  padding: 2rem 0 1.5rem;
   position: relative;
   z-index: 2;
 }
 
 .hero-greeting {
   color: var(--text-muted);
-  font-size: 1.15rem;
+  font-size: 1.05rem;
   letter-spacing: 0.08em;
-  margin: 1.5rem 0 0;
+  margin: 0.8rem 0 0;
   max-width: 36em;
 }
 
@@ -266,12 +266,12 @@ onMounted(async () => {
 }
 
 .action-buttons {
-  margin-top: 3rem;
+  margin-top: 1.5rem;
 }
 
 .hero-cta {
   font-size: 1rem;
-  padding: 1rem 3rem;
+  padding: 0.8rem 2.5rem;
   text-decoration: none;
   letter-spacing: 0.25em;
 }
@@ -311,9 +311,9 @@ onMounted(async () => {
 }
 
 .hero h1 {
-  font-size: clamp(3rem, 7vw, 5.5rem);
-  font-weight: 600;
-  margin: 1.2rem 0 0;
+  font-size: clamp(2.2rem, 4.5vw, 3.4rem);
+  font-weight: 700;
+  margin: 0.8rem 0 0;
   color: var(--text-main);
   line-height: 1.15;
 }
@@ -321,11 +321,11 @@ onMounted(async () => {
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 2rem;
+  gap: 1.5rem;
 }
 
 .stat-card {
-  padding: 2rem;
+  padding: 1.5rem;
   display: flex;
   flex-direction: column;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
@@ -359,10 +359,10 @@ onMounted(async () => {
 
 .big-number {
     font-family: var(--font-display);
-    font-size: 4.5rem;
-    font-weight: 500;
+    font-size: 3.2rem;
+    font-weight: 700;
     line-height: 1;
-    margin: 1.5rem 0 0.5rem;
+    margin: 0.75rem 0 0.4rem;
     color: var(--primary-color);
 }
 
@@ -372,7 +372,7 @@ onMounted(async () => {
     flex-direction: column;
     align-items: center;
     text-align: center;
-    margin-top: 1.5rem;
+    margin-top: 1rem;
 }
 
 .mini-gallery {
@@ -539,7 +539,7 @@ onMounted(async () => {
     justify-content: center;
     align-items: flex-start;
     width: 100%;
-    margin-top: 2rem;
+    margin-top: 1.25rem;
     gap: 1rem;
 }
 
@@ -554,8 +554,8 @@ onMounted(async () => {
 
 .stat-value {
     font-family: var(--font-display);
-    font-size: 3.2rem;
-    font-weight: 500;
+    font-size: 2.6rem;
+    font-weight: 700;
     line-height: 1;
     color: var(--text-main);
 }
