@@ -1,11 +1,16 @@
 <script setup>
-import { ref, onMounted, watch } from 'vue'
+import { ref, onMounted, watch, computed } from 'vue'
+import { NSelect } from 'naive-ui'
 import { gachaApi } from '../api/gacha'
 import { groupsApi } from '../api/groups'
 import { dishesApi } from '../api/dishes'
 import { useAuthStore } from '../stores/auth'
 
 const authStore = useAuthStore()
+const groupFilterOptions = computed(() => [
+    { label: '所有群組', value: null },
+    ...userGroups.value.map(g => ({ label: g.name, value: g.id }))
+])
 
 // State
 const loading = ref(true)
@@ -72,7 +77,7 @@ onMounted(() => {
 
 <template>
     <div class="stats-view container">
-        <h1 class="page-title">📊 個人紀錄</h1>
+        <h1 class="page-title">個人紀錄</h1>
         
         <div v-if="loading" class="loading">載入中...</div>
         
@@ -80,19 +85,19 @@ onMounted(() => {
             
             <!-- Achievements Card -->
             <div class="glass-panel stats-card">
-                <h3>🏆 成就紀錄</h3>
+                <h3>成就紀錄</h3>
                 <div class="stats-grid">
                     <div class="stat-item">
                         <span class="stat-value">{{ stats.currentStreak }}<small>天</small></span>
-                        <span class="stat-label">🔥 連續登入</span>
+                        <span class="stat-label">連續登入</span>
                     </div>
                     <div class="stat-item">
                         <span class="stat-value">{{ stats.totalLoginDays }}<small>天</small></span>
-                        <span class="stat-label">📅 總登入</span>
+                        <span class="stat-label">總登入</span>
                     </div>
                     <div class="stat-item">
                         <span class="stat-value">{{ totalDishesCount }}<small>間</small></span>
-                        <span class="stat-label">🍽️ 餐廳圖鑑</span>
+                        <span class="stat-label">餐廳圖鑑</span>
                     </div>
                 </div>
             </div>
@@ -100,13 +105,8 @@ onMounted(() => {
             <!-- Gacha Stats Card (Filterable) -->
             <div class="glass-panel stats-card">
                 <div class="card-header">
-                    <h3>🎲 抽卡數據</h3>
-                    <select v-if="userGroups.length > 0" v-model="defaultGroupId" class="group-select">
-                        <option :value="null">所有群組</option>
-                        <option v-for="g in userGroups" :key="g.id" :value="g.id">
-                            {{ g.name }}
-                        </option>
-                    </select>
+                    <h3>抽卡數據</h3>
+                    <n-select v-if="userGroups.length > 0" v-model:value="defaultGroupId" :options="groupFilterOptions" size="small" style="width: 160px;" />
                 </div>
                 
                 <div class="stats-grid gacha-stats-grid">
@@ -144,10 +144,10 @@ onMounted(() => {
 }
 
 .glass-panel {
-    background: rgba(30, 41, 59, 0.7);
+    background: var(--card-bg);
     backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 16px;
+    border: 1px solid var(--line-color);
+    border-radius: 24px;
     padding: 1.5rem;
 }
 
@@ -178,7 +178,7 @@ onMounted(() => {
     justify-content: space-between; /* Push value to top/center, label to bottom */
     gap: 0.5rem;
     padding: 1.5rem 0.5rem;
-    background: rgba(255, 255, 255, 0.03);
+    background: rgba(50, 56, 42, 0.03);
     border-radius: 12px;
     height: 100%;
     min-height: 120px; /* Ensure a consistent minimum height */
@@ -226,8 +226,8 @@ onMounted(() => {
 }
 
 .group-select {
-    background: rgba(0, 0, 0, 0.3);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: #ffffff;
+    border: 1px solid var(--line-color);
     color: var(--text-main);
     padding: 0.3rem 0.6rem;
     border-radius: 6px;

@@ -1,5 +1,6 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
+import { NSelect, NButton } from 'naive-ui'
 import { groupsApi } from '../api/groups'
 import { gachaApi } from '../api/gacha'
 import { useAuthStore } from '../stores/auth'
@@ -9,6 +10,7 @@ const loading = ref(false)
 const error = ref(null)
 const groups = ref([])
 const selectedGroup = ref(null)
+const groupOptions = computed(() => groups.value.map(g => ({ label: g.name, value: g.id })))
 
 // Load groups on mount
 // For now, mock or try fetch
@@ -55,23 +57,23 @@ const draw = async () => {
       <h2>今日抽卡</h2>
       <div class="form-group">
         <label>選擇區域群組</label>
-        <select v-model="selectedGroup" class="input-field">
-            <option v-for="g in groups" :key="g.id" :value="g.id">{{ g.name }}</option>
-        </select>
+        <n-select v-model:value="selectedGroup" :options="groupOptions" placeholder="選擇群組" />
       </div>
-      
-      <button class="btn-primary draw-btn" @click="draw" :disabled="loading">
-        {{ loading ? '🔮 命運流轉中...' : '🎰 抽取午餐' }}
-      </button>
+
+      <n-button type="primary" size="large" block class="draw-btn" :loading="loading" @click="draw">
+        {{ loading ? '命運流轉中...' : '抽取午餐' }}
+      </n-button>
 
       <div v-if="error" class="error-msg">{{ error }}</div>
+      <p v-if="result" class="remaining-note">剩餘次數：{{ result.remaining }}</p>
     </div>
 
-    <div class="result-area" v-if="result || loading">
+    <!-- 卡片舞台：未抽時顯示牌背待機，抽中翻面 -->
+    <div class="result-area">
       <div class="card" :class="{ 'is-flipped': result }">
         <div class="card-face card-front">
            <div class="card-content">
-             ❓
+
            </div>
         </div>
         <div class="card-face card-back" :class="result?.rarity_rolled">
@@ -83,30 +85,34 @@ const draw = async () => {
            </div>
         </div>
       </div>
-      
-      </div>
-
-     <div v-if="result" style="text-align: center; margin-top: 1rem;">
-        <p>剩餘次數: {{ result.remaining }}</p>
-     </div>
+    </div>
   </div>
 </template>
 
 <style scoped>
+/* 左面板右卡片的雙欄舞台，單屏不捲動；窄螢幕自動換行 */
 .gacha-container {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 3rem;
-  padding: 2rem 0;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: clamp(2rem, 5vw, 4.5rem);
+  padding: 1rem 0;
+  min-height: calc(100vh - 240px);
 }
 
 .control-panel {
   width: 100%;
-  max-width: 500px;
-  padding: 3rem 2rem;
+  max-width: 380px;
+  padding: 2.5rem 2rem;
   text-align: center;
-  background: linear-gradient(135deg, rgba(30,41,59,0.9), rgba(15,23,42,0.95));
+  background: var(--card-soft);
+}
+
+.remaining-note {
+  margin: 1.25rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
 }
 
 .draw-btn {
@@ -116,30 +122,29 @@ const draw = async () => {
   padding: 1rem;
   letter-spacing: 2px;
   text-transform: uppercase;
-  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); /* Gold/Orange for Gacha */
-  box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
+  background: var(--primary-gradient);
+  box-shadow: 0 8px 18px -6px rgba(95, 138, 63, 0.55);
 }
 .draw-btn:hover {
-    box-shadow: 0 6px 20px rgba(245, 158, 11, 0.6);
+    box-shadow: 0 10px 24px -6px rgba(95, 138, 63, 0.65);
     transform: translateY(-2px);
 }
 
 .error-msg {
   color: var(--error-color);
   margin-top: 1rem;
-  background: rgba(239, 68, 68, 0.1);
+  background: rgba(201, 105, 92, 0.1);
   padding: 0.5rem;
-  border-radius: 6px;
+  border-radius: 12px;
 }
 
 /* Card Animation */
 .result-area {
   perspective: 1200px;
   width: 320px;
-  height: 480px;
+  height: min(470px, 64vh);
   position: relative;
   max-width: 90vw; /* Responsive width */
-  max-height: 80vh; /* Responsive height */
 }
 
 .card {
@@ -161,28 +166,28 @@ const draw = async () => {
   height: 100%;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden; /* Safari/Mobile fix */
-  border-radius: 20px;
+  border-radius: 24px;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 20px 50px rgba(0,0,0,0.5);
-  border: 1px solid rgba(255,255,255,0.1);
+  box-shadow: 0 20px 50px rgba(60, 80, 30, 0.35);
+  border: 1px solid var(--line-color);
   overflow: hidden;
 }
 
 .card-front {
-  background: linear-gradient(135deg, #1e293b, #0f172a);
+  background: linear-gradient(135deg, #fbfcf6, #eef4e2);
   font-size: 6rem;
-  color: rgba(255,255,255,0.1);
+  color: rgba(111, 156, 70, 0.3);
   transform: rotateY(0deg); /* Explicit transform helps browser know it's 3D */
   
   /* Pattern */
-  background-image: radial-gradient(rgba(255,255,255,0.1) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(111, 156, 70, 0.18) 1px, transparent 1px);
   background-size: 20px 20px;
 }
 
 .card-back {
-  background: #1e293b;
+  background: #fbfcf6;
   transform: rotateY(180deg);
   border: 2px solid transparent;
   flex-direction: column;
@@ -191,15 +196,15 @@ const draw = async () => {
 }
 
 /* Rarity Styles */
-.card-back.common { border-color: #94a3b8; box-shadow: 0 0 30px rgba(148, 163, 184, 0.2); }
-.card-back.rare { border-color: #60a5fa; box-shadow: 0 0 40px rgba(96, 165, 250, 0.4); }
-.card-back.epic { border-color: #c084fc; box-shadow: 0 0 50px rgba(192, 132, 252, 0.6); }
+.card-back.common { border-color: var(--text-muted); box-shadow: 0 0 30px rgba(163, 155, 141, 0.2); }
+.card-back.rare { border-color: #7a9cc0; box-shadow: 0 0 30px rgba(122, 156, 192, 0.65), 0 0 70px rgba(122, 156, 192, 0.35); }
+.card-back.epic { border-color: #c084fc; box-shadow: 0 0 36px rgba(192, 132, 252, 0.75), 0 0 90px rgba(192, 132, 252, 0.4); }
 
 /* Legend Style */
 .card-back.legend {
     border: 4px solid transparent; /* Required for border-box background origin */
     background: 
-        padding-box linear-gradient(#1e293b, #0f172a), /* Inner card background */
+        padding-box linear-gradient(#fffef8, #faf3da), /* Inner card background */
         border-box linear-gradient(135deg, #FFD700 0%, #FDB931 25%, #DEAC23 50%, #B46B00 75%, #FFD700 100%); /* Gold Gradient Border */
     
     box-shadow: 
@@ -237,7 +242,7 @@ const draw = async () => {
     content: '';
     position: absolute;
     inset: 0;
-    background-image: radial-gradient(white 1px, transparent 1px);
+    background-image: radial-gradient(rgba(222, 172, 35, 0.9) 1px, transparent 1px);
     background-size: 30px 30px;
     opacity: 0.3;
     animation: floating-particles 4s linear infinite;
@@ -275,9 +280,9 @@ const draw = async () => {
   width: 100%;
   aspect-ratio: 4 / 3;
   object-fit: cover;
-  border-radius: 12px;
+  border-radius: 16px;
   margin-bottom: 1.5rem;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  box-shadow: 0 4px 12px rgba(60, 80, 30, 0.3);
 }
 
 .card-content {
@@ -289,7 +294,7 @@ const draw = async () => {
 .card-content h3 {
     font-size: 1.8rem;
     margin-bottom: 0.5rem;
-    background: linear-gradient(to right, #fff, #cbd5e1);
+    background: linear-gradient(to right, #32382a, #5f8a3f);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
 }
@@ -302,16 +307,16 @@ const draw = async () => {
     font-size: 0.9rem;
     font-weight: bold;
     text-transform: uppercase;
-    background: rgba(255,255,255,0.1);
+    background: rgba(50, 56, 42, 0.08);
     letter-spacing: 1px;
 }
 
 .remaining-count {
-    background: rgba(0,0,0,0.3);
+    background: #eef4e2;
     padding: 0.5rem 1rem;
     border-radius: 30px;
     font-size: 0.9rem;
     color: var(--text-muted);
-    border: 1px solid rgba(255,255,255,0.05);
+    border: 1px solid var(--line-color);
 }
 </style>

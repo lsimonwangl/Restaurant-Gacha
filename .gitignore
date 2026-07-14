@@ -1,6 +1,7 @@
 # Environment
 .env
 .env.*
+!.env.example
 .DS_Store
 
 # Dependencies
@@ -21,6 +22,11 @@ test_output.log
 # IDE
 .idea/
 .vscode/
+
+# Headless browser temp profiles (screenshot testing)
+.chrome-tmp*/
+.edge-tmp*/
+shot-*.png
 
 # Testing
 # tests/

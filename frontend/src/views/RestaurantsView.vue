@@ -1,5 +1,6 @@
 <script setup>
-import { ref, watch, nextTick } from 'vue'
+import { ref, watch, nextTick, computed } from 'vue'
+import { NButton, NSelect, useMessage } from 'naive-ui'
 import { groupsApi } from '../api/groups'
 import { dishesApi } from '../api/dishes'
 import DishCard from '../components/DishCard.vue'
@@ -75,19 +76,12 @@ const selectedGroupId = ref(null)
 // const addSuccess = ref(false) // Removed
 const selectedGroupFilter = ref(null) // For filtering view
 
-// Notification State
-const notificationVisible = ref(false)
-const notificationText = ref('')
-
-const notificationType = ref('success') // 'success' or 'error'
+// Notification via Naive UI message
+const message = useMessage()
 
 const showTopNotification = (text, type = 'success') => {
-    notificationText.value = text
-    notificationType.value = type
-    notificationVisible.value = true
-    setTimeout(() => {
-        notificationVisible.value = false
-    }, 3000)
+    if (type === 'error') message.error(text)
+    else message.success(text)
 }
 
 const fetchDishes = async () => {
@@ -140,7 +134,7 @@ const filterByGroup = async (group) => {
         
         dishes.value = dishesData
     } catch(e) {
-        showTopNotification('❌ 無法取得群組餐廳', 'error')
+        showTopNotification('無法取得群組餐廳', 'error')
     } finally {
         loading.value = false
     }
@@ -162,6 +156,15 @@ const searchQuery = ref('')
 const searchResults = ref([])
 const searching = ref(false)
 const editSearchResults = ref([]) // 編輯模式的搜尋結果
+
+const rarityOptions = [
+  { label: '普通 (Common)', value: 'common' },
+  { label: '稀有 (Rare)', value: 'rare' },
+  { label: '史詩 (Epic)', value: 'epic' },
+  { label: '傳說 (Legend)', value: 'legend' }
+]
+const groupOptions = computed(() => groups.value.map(g => ({ label: g.name, value: g.id })))
+
 let placesService = null
 let placesMap = null
 
@@ -313,7 +316,7 @@ const savePlaceDetailsToDb = async (dish, detail) => {
         if(detail.name) formData.set('name', detail.name) // Use set to overwrite if appended above
         
         // Debug Log
-        console.log('📦 Updating Dish:', dish.name)
+        console.log('Updating Dish:', dish.name)
         for (let [key, value] of formData.entries()) {
              console.log(` - ${key}:`, value)
         }
@@ -437,20 +440,20 @@ const updateAllRestaurants = async () => {
     
     isUpdatingAll.value = false
     isUpdatingAll.value = false
-    showTopNotification(`✅ 更新完成！成功更新 ${successCount} / ${targets.length} 間餐廳。`)
+    showTopNotification(`更新完成！成功更新 ${successCount} / ${targets.length} 間餐廳。`)
     fetchDishes() // Refresh list to show new data
 }
 
 const refreshPlaceInfo = async (dish) => {
-    if (!dish.place_id) return showTopNotification('❌ 此餐廳沒有連結 Google 地點，無法更新', 'error')
+    if (!dish.place_id) return showTopNotification('此餐廳沒有連結 Google 地點，無法更新', 'error')
     
     const success = await updateDishData(dish)
     if (success) {
-        showTopNotification('✅ 已更新最新資訊！')
+        showTopNotification('已更新最新資訊！')
         // Refresh current list item manually or re-fetch
         fetchDishes()
     } else {
-        showTopNotification('❌ 更新失敗，請稍後再試', 'error')
+        showTopNotification('更新失敗，請稍後再試', 'error')
     }
 }
 
@@ -465,9 +468,9 @@ const initPlacesService = async () => {
             placesMap = new window.google.maps.Map(hiddenMapDiv, { center: { lat: 0, lng: 0 }, zoom: 1 })
         }
         placesService = new window.google.maps.places.PlacesService(placesMap)
-        console.log('✅ PlacesService initialized')
+        console.log('PlacesService initialized')
     } catch (e) {
-        console.error('❌ Failed to init PlacesService:', e)
+        console.error('Failed to init PlacesService:', e)
     }
 }
 
@@ -495,14 +498,14 @@ const geocodeAddress = async (address) => {
             newDish.value.lat = location.lat()
             newDish.value.lng = location.lng()
             newDish.value.address = results[0].formatted_address
-            console.log('✅ 地址已定位:', newDish.value.address, newDish.value.lat, newDish.value.lng)
-            alert('✅ 地址定位成功！')
+            console.log('地址已定位:', newDish.value.address, newDish.value.lat, newDish.value.lng)
+            alert('地址定位成功！')
         } else {
-            alert('❌ 找不到該地址，請檢查是否輸入正確')
+            alert('找不到該地址，請檢查是否輸入正確')
         }
     } catch (e) {
-        console.error('❌ Geocoding failed:', e)
-        alert('❌ 地址定位失敗，請檢查網路或地址內容')
+        console.error('Geocoding failed:', e)
+        alert('地址定位失敗，請檢查網路或地址內容')
     }
 }
 
@@ -531,14 +534,14 @@ const geocodeEditAddress = async (address) => {
             editDishData.value.lng = location.lng()
             editDishData.value.address = results[0].formatted_address
             editDishData.value.place_id = null // 手動定位不帶 place_id
-            console.log('✅ 地址已定位:', editDishData.value.address, editDishData.value.lat, editDishData.value.lng)
-            alert('✅ 地址定位成功！')
+            console.log('地址已定位:', editDishData.value.address, editDishData.value.lat, editDishData.value.lng)
+            alert('地址定位成功！')
         } else {
-            alert('❌ 找不到該地址，請檢查是否輸入正確')
+            alert('找不到該地址，請檢查是否輸入正確')
         }
     } catch (e) {
-        console.error('❌ Geocoding failed:', e)
-        alert('❌ 地址定位失敗，請檢查網路或地址內容')
+        console.error('Geocoding failed:', e)
+        alert('地址定位失敗，請檢查網路或地址內容')
     }
 }
 
@@ -568,7 +571,7 @@ const refetchPlaceId = async () => {
     
     if (!hasNumber) {
         // 地址不完整，搜尋附近餐廳
-        console.log('🔍 地址不完整，搜尋附近餐廳:', editDishData.value.address)
+        console.log('地址不完整，搜尋附近餐廳:', editDishData.value.address)
         
         try {
             await initPlacesService()
@@ -579,31 +582,31 @@ const refetchPlaceId = async () => {
             
             placesService.textSearch(request, (results, status) => {
                 if (status === window.google.maps.places.PlacesServiceStatus.OK && results.length > 0) {
-                    console.log('✅ 找到', results.length, '家餐廳')
-                    console.log('📋 餐廳列表:', results.map(r => r.name))
+                    console.log('找到', results.length, '家餐廳')
+                    console.log('餐廳列表:', results.map(r => r.name))
                     editSearchResults.value = results
-                    console.log('✅ editSearchResults 已設置，長度:', editSearchResults.value.length)
+                    console.log('editSearchResults 已設置，長度:', editSearchResults.value.length)
                     // 使用 nextTick 確保 DOM 更新後再顯示 alert
                     nextTick(() => {
-                        console.log('🔄 nextTick 執行，列表應該已渲染')
-                        showTopNotification(`⚠️ 地址不完整，請從列表中選擇`)
+                        console.log('nextTick 執行，列表應該已渲染')
+                        showTopNotification(`地址不完整，請從列表中選擇`)
                     })
                 } else {
-                    console.warn('❌ 搜尋狀態:', status, '結果數量:', results?.length || 0)
+                    console.warn('搜尋狀態:', status, '結果數量:', results?.length || 0)
                     editSearchResults.value = []
-                    showTopNotification('❌ 找不到附近餐廳，請輸入完整地址', 'error')
+                    showTopNotification('找不到附近餐廳，請輸入完整地址', 'error')
                 }
             })
         } catch (e) {
-            console.error('❌ 搜尋失敗:', e)
-            showTopNotification('❌ 搜尋失敗，請檢查網路連線', 'error')
+            console.error('搜尋失敗:', e)
+            showTopNotification('搜尋失敗，請檢查網路連線', 'error')
         }
         return
     }
     
     // 地址完整，直接搜尋
     const query = `${editDishData.value.name} ${editDishData.value.address}`.trim()
-    console.log('🔍 搜尋餐廳資訊:', query)
+    console.log('搜尋餐廳資訊:', query)
     
     try {
         const detail = await fetchPlaceDetail(query)
@@ -613,17 +616,17 @@ const refetchPlaceId = async () => {
             editDishData.value.lng = detail.location.lng()
         }
         editDishData.value.address = detail.address || editDishData.value.address
-        console.log('✅ 找到餐廳資訊:', detail.name, detail.placeId)
-        showTopNotification('✅ 已找到餐廳資訊，儲存後將顯示完整詳情')
+        console.log('找到餐廳資訊:', detail.name, detail.placeId)
+        showTopNotification('已找到餐廳資訊，儲存後將顯示完整詳情')
         editSearchResults.value = [] // 清空搜尋結果
     } catch (e) {
-        console.warn('❌ 搜尋失敗:', e)
-        showTopNotification('❌ 找不到餐廳資訊，請確認名稱和地址正確', 'error')
+        console.warn('搜尋失敗:', e)
+        showTopNotification('找不到餐廳資訊，請確認名稱和地址正確', 'error')
     }
 }
 
 const selectEditPlace = (place) => {
-    console.log('📍 選擇餐廳:', place)
+    console.log('選擇餐廳:', place)
     editDishData.value.name = place.name || editDishData.value.name
     editDishData.value.address = place.formatted_address || place.name || ''
     editDishData.value.place_id = place.place_id || null
@@ -632,7 +635,7 @@ const selectEditPlace = (place) => {
         editDishData.value.lng = place.geometry.location.lng()
     }
     editSearchResults.value = [] // 清空搜尋結果
-    console.log('✅ 餐廳資訊已填入')
+    console.log('餐廳資訊已填入')
 }
 
 const searchRestaurants = async () => {
@@ -649,9 +652,14 @@ const searchRestaurants = async () => {
             query: searchQuery.value,
             type: 'restaurant'
         }
+        // 以使用者位置為中心，讓 Google 優先回傳鄰近結果
+        if (userLocation.value) {
+            request.location = new window.google.maps.LatLng(userLocation.value.lat, userLocation.value.lng)
+            request.radius = 5000
+        }
         placesService.textSearch(request, (results, status) => {
             if (status === window.google.maps.places.PlacesServiceStatus.OK) {
-                console.log('✅ Found ' + results.length + ' results')
+                console.log('Found ' + results.length + ' results')
                 // Add distances to search results
                 let resultsWithDistance = results.map(result => {
                     if (result.geometry && result.geometry.location && userLocation.value) {
@@ -665,14 +673,16 @@ const searchRestaurants = async () => {
                     }
                     return { ...result, distance: null }
                 })
+                // 依距離由近到遠排序，沒有座標的排最後
+                resultsWithDistance.sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity))
                 searchResults.value = resultsWithDistance
             } else {
-                console.warn('⚠️ Search status:', status)
+                console.warn('Search status:', status)
                 searchResults.value = []
             }
         })
     } catch (e) {
-        console.error('❌ Search failed:', e)
+        console.error('Search failed:', e)
     } finally {
         searching.value = false
     }
@@ -680,7 +690,8 @@ const searchRestaurants = async () => {
 
 const selectPlace = async (place) => {
     try {
-        console.log('📍 Selecting place:', place)
+        console.log('Selecting place:', place)
+        createFormExpanded.value = true
         newDish.value.name = place.name || ''
         newDish.value.address = place.formatted_address || place.name || ''
         newDish.value.place_id = place.place_id || null // 儲存 place_id
@@ -699,20 +710,24 @@ const selectPlace = async (place) => {
         // Clear search results after selection
         searchResults.value = []
         searchQuery.value = ''
-        console.log('✅ Place info filled successfully')
+        console.log('Place info filled successfully')
         
     } catch (e) {
-        console.error('❌ Error selecting place:', e)
+        console.error('Error selecting place:', e)
     }
 }
 
 // Initialize PlacesService when create modal opens
+// 漸進式表單：選到搜尋結果或點「手動輸入」才展開
+const createFormExpanded = ref(false)
+
 watch(showCreateDish, async (val) => {
     if (val) {
         await nextTick()
         initPlacesService()
         searchQuery.value = ''
         searchResults.value = []
+        createFormExpanded.value = false
     }
 })
 
@@ -732,7 +747,7 @@ const createDish = async () => {
     )
     
     if (duplicate) {
-        alert(`⚠️ 已經有此餐廳了\n名稱: ${duplicate.name}\n地址: ${duplicate.address || '未設定'}`)
+        alert(`已經有此餐廳了\n名稱: ${duplicate.name}\n地址: ${duplicate.address || '未設定'}`)
         // 清除表單
         newDish.value = { name: '', description: '', rarity: 'common', address: '', lat: null, lng: null, place_id: null, image_url: null }
         selectedFile.value = null
@@ -807,10 +822,10 @@ const addToGroup = async () => {
         await groupsApi.addDish(selectedGroupId.value, selectedDish.value.id)
         showAddToGroup.value = false
         // Show Top Notification
-        showTopNotification('✅ 加入成功') // Text only
+        showTopNotification('加入成功') // Text only
         fetchDishes()
     } catch (e) {
-        showTopNotification('❌ 加入失敗: ' + (e.response?.data?.message || e.message), 'error')
+        showTopNotification('加入失敗: ' + (e.response?.data?.message || e.message), 'error')
     }
 }
 
@@ -819,9 +834,9 @@ const deleteDish = async(dish) => {
     try {
         await dishesApi.delete(dish.id);
         fetchDishes(); // Refresh list
-        showTopNotification('🗑️ 已刪除餐廳')
+        showTopNotification('已刪除餐廳')
     } catch (e) {
-        showTopNotification('❌ 刪除失敗: ' + (e.response?.data?.message || e.message), 'error')
+        showTopNotification('刪除失敗: ' + (e.response?.data?.message || e.message), 'error')
     }
 }
 
@@ -890,9 +905,9 @@ const updateGroup = async () => {
         // Update local list
         const idx = groups.value.findIndex(g => g.id === editGroupData.value.id)
         if (idx !== -1) groups.value[idx] = { ...groups.value[idx], ...editGroupData.value }
-        showTopNotification('✅ 群組已更新')
+        showTopNotification('群組已更新')
     } catch(e) {
-        showTopNotification('❌ 更新失敗: ' + (e.response?.data?.message || e.message), 'error')
+        showTopNotification('更新失敗: ' + (e.response?.data?.message || e.message), 'error')
     }
 }
 
@@ -902,9 +917,9 @@ const deleteGroup = async (group) => {
         await groupsApi.delete(group.id)
         groups.value = groups.value.filter(g => g.id !== group.id)
         if (selectedGroupFilter.value === group.id) selectedGroupFilter.value = null
-        showTopNotification('🗑️ 已刪除群組')
+        showTopNotification('已刪除群組')
     } catch(e) {
-        showTopNotification('❌ 刪除失敗: ' + (e.response?.data?.message || e.message), 'error')
+        showTopNotification('刪除失敗: ' + (e.response?.data?.message || e.message), 'error')
     }
 }
 
@@ -943,9 +958,9 @@ const updateDish = async () => {
         showEditDish.value = false
         showEditDish.value = false
         fetchDishes()
-        showTopNotification('✅ 餐廳已更新')
+        showTopNotification('餐廳已更新')
     } catch (e) {
-        showTopNotification('❌ 更新失敗: ' + (e.response?.data?.message || e.message), 'error')
+        showTopNotification('更新失敗: ' + (e.response?.data?.message || e.message), 'error')
     } finally {
         uploading.value = false
     }
@@ -957,15 +972,6 @@ fetchGroups()
 
 <template>
 <div class="list-container">
-    <!-- Top Notification Banner -->
-    <div v-if="notificationVisible" class="top-notification" :class="notificationType">
-        <div style="display: flex; align-items: center; gap: 8px;">
-            <div class="icon">{{ notificationType === 'success' ? '✓' : '✕' }}</div>
-            <span>{{ notificationText }}</span>
-        </div>
-        <div class="close-btn" @click="notificationVisible = false">✕</div>
-        <div class="progress-bar"></div>
-    </div>
     <div class="panel-wrapper" style="width: 100%; max-width: 1200px; position: relative;">
       <!-- Visual Glass Layer -->
       <div class="glass-panel-bg"></div>
@@ -980,12 +986,12 @@ fetchGroups()
       <h2>我的餐廳</h2>
       
       <div class="actions" style="margin-bottom: 1rem; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
-        <button class="btn-primary" @click="showCreateDish = true">➕ 新增餐廳</button>
-        <button class="btn-secondary" @click="showCreateGroup = true">📁 新增群組</button>
-        <button v-if="groups.length > 0" class="btn-small" @click="showManageGroups = true">⚙️ 管理群組</button>
-        <button class="btn-small btn-highlight" @click="updateAllRestaurants" :disabled="isUpdatingAll">
-            {{ isUpdatingAll ? `更新中 (${updateProgress.current}/${updateProgress.total})...` : '🔄 更新所有資料' }}
-        </button>
+        <n-button type="primary" @click="showCreateDish = true">新增餐廳</n-button>
+        <n-button @click="showCreateGroup = true">新增群組</n-button>
+        <n-button v-if="groups.length > 0" size="small" @click="showManageGroups = true">管理群組</n-button>
+        <n-button size="small" :loading="isUpdatingAll" @click="updateAllRestaurants">
+            {{ isUpdatingAll ? `更新中 (${updateProgress.current}/${updateProgress.total})...` : '更新所有資料' }}
+        </n-button>
         
         <div v-if="groups.length > 0" class="group-list-display">
             <span style="color: var(--secondary-color); margin-right: 0.5rem;" @click="selectedGroupFilter = null; fetchDishes()" :style="{cursor: 'pointer', textDecoration: selectedGroupFilter ? 'underline' : 'none'}">目前群組 (點擊篩選):</span>
@@ -995,7 +1001,7 @@ fetchGroups()
                   @click="filterByGroup(g)">
                   {{ g.name }}
             </span>
-            <button v-if="selectedGroupFilter" class="btn-small" style="margin-left: 0.5rem;" @click="selectedGroupFilter = null; fetchDishes()">❌ 清除篩選</button>
+            <n-button v-if="selectedGroupFilter" size="small" style="margin-left: 0.5rem;" @click="selectedGroupFilter = null; fetchDishes()">清除篩選</n-button>
         </div>
       </div>
 
@@ -1035,7 +1041,7 @@ fetchGroups()
                             <div v-if="placeDetail.photoUrl" class="info-photo">
                                 <img :src="placeDetail.photoUrl" alt="place photo">
                             </div>
-                            <div v-else class="info-photo-placeholder">🍽️</div>
+                            <div v-else class="info-photo-placeholder"></div>
                             
                             <div style="display: flex; justify-content: space-between; align-items: start;">
                                 <h3 class="info-title">{{ placeDetail.name }}</h3>
@@ -1044,17 +1050,17 @@ fetchGroups()
                                         class="btn-small" 
                                         title="從 Google 更新最新資訊"
                                         style="font-size: 0.8rem; padding: 2px 6px;">
-                                    🔄 更新
+                                    更新
                                 </button>
                             </div>
                             
                             <div class="info-rating" v-if="placeDetail.rating">
-                                <span class="stars">⭐ {{ placeDetail.rating }}</span>
+                                <span class="stars">★ {{ placeDetail.rating }}</span>
                                 <span v-if="placeDetail.reviewCount" class="review-count">({{ placeDetail.reviewCount }} 則評論)</span>
                             </div>
                             
-                            <p class="info-address">📍 {{ placeDetail.address || '無地址資料' }}</p>
-                            <p v-if="placeDetail.phone" class="info-line">📞 {{ placeDetail.phone }}</p>
+                            <p class="info-address">{{ placeDetail.address || '無地址資料' }}</p>
+                            <p v-if="placeDetail.phone" class="info-line">{{ placeDetail.phone }}</p>
                             
                             <div v-if="placeDetail.openingHours" class="info-hours">
                                 <p class="hours-title">營業時間</p>
@@ -1076,61 +1082,69 @@ fetchGroups()
     
     <!-- Create Dish Modal -->
     <div v-if="showCreateDish" class="modal-overlay">
-      <div class="glass-panel modal">
-        <h3>新增餐廳</h3>
-        
-        <!-- Google Places Search -->
-        <div class="search-section">
-          <label>🔍 搜尋餐廳</label>
-          <div style="display: flex; gap: 0.5rem;">
-            <input v-model="searchQuery" placeholder="輸入餐廳名稱" class="input-field" style="flex: 1;">
-            <button class="btn-primary" @click="searchRestaurants" :disabled="searching">
-              {{ searching ? '搜尋中...' : '搜尋' }}
-            </button>
-          </div>
-          
-          <!-- Search Results List -->
-          <div v-if="searchResults.length > 0" class="search-results">
-            <div v-for="(result, idx) in searchResults" :key="idx" class="search-result-item" @click="selectPlace(result)">
-              <div style="font-weight: bold;">{{ result.name }}</div>
-              <div style="font-size: 0.85rem; color: var(--text-muted);">{{ result.formatted_address }}</div>
-              <div v-if="result.distance !== null" style="font-size: 0.8rem; color: var(--accent); font-weight: 500;">📍 {{ result.distance }} km</div>
+      <div class="glass-panel modal" :class="{ 'modal-split': newDish.lat && newDish.lng }">
+        <div class="modal-form">
+          <h3>新增餐廳</h3>
+
+          <!-- 主路徑：Google Places 搜尋 -->
+          <div class="search-section">
+            <label>搜尋餐廳</label>
+            <div style="display: flex; gap: 0.5rem;">
+              <input v-model="searchQuery" placeholder="輸入餐廳名稱" class="input-field" style="flex: 1;" @keyup.enter="searchRestaurants">
+              <button class="btn-primary" @click="searchRestaurants" :disabled="searching">
+                {{ searching ? '搜尋中...' : '搜尋' }}
+              </button>
+            </div>
+
+            <!-- Search Results List -->
+            <div v-if="searchResults.length > 0" class="search-results">
+              <div v-for="(result, idx) in searchResults" :key="idx" class="search-result-item" :class="{ selected: newDish.place_id && result.place_id === newDish.place_id }" @click="selectPlace(result)">
+                <div style="font-weight: bold;">{{ result.name }}</div>
+                <div style="font-size: 0.85rem; color: var(--text-muted);">{{ result.formatted_address }}</div>
+                <div v-if="result.distance !== null" style="font-size: 0.8rem; color: var(--primary-strong); font-weight: 500;">{{ result.distance }} km</div>
+              </div>
             </div>
           </div>
-        </div>
-        
-        <hr style="border: none; border-top: 1px solid rgba(255,255,255,0.1); margin: 1rem 0;">
-        
-                <div class="form-group">
-                    <label>餐廳名稱 <span class="required-asterisk">*</span></label>
-                    <input v-model="newDish.name" placeholder="餐廳名稱" class="input-field">
-                </div>
-                <input v-model="newDish.description" placeholder="描述" class="input-field">
-        <div style="display: flex; gap: 0.5rem;">
-          <input v-model="newDish.address" @input="onCreateAddressInput" placeholder="地址（搜尋後會自動填入，可手動修改）" class="input-field" style="flex: 1;">
-          <button class="btn-primary" @click="geocodeAddress(newDish.address)" style="white-space: normal; line-height: 1.3; padding: 0.5rem 0.8rem;">
-            📍 定位<br><span style="font-size: 0.8em;">顯示地圖</span>
+
+          <!-- 次路徑：手動輸入（預設收合） -->
+          <button v-if="!createFormExpanded" class="manual-toggle" @click="createFormExpanded = true">
+            找不到餐廳？手動輸入 ▾
           </button>
+
+          <!-- 表單：選到結果或手動模式才展開 -->
+          <template v-if="createFormExpanded">
+            <div class="form-group">
+                <label>餐廳名稱 <span class="required-asterisk">*</span></label>
+                <input v-model="newDish.name" placeholder="餐廳名稱" class="input-field">
+            </div>
+            <input v-model="newDish.description" placeholder="描述" class="input-field">
+            <div style="display: flex; gap: 0.5rem; align-items: flex-start;">
+              <input v-model="newDish.address" @input="onCreateAddressInput" placeholder="地址" class="input-field" style="flex: 1;">
+              <span v-if="newDish.lat && newDish.lng" class="geo-badge">已定位</span>
+              <button v-else class="btn-primary" @click="geocodeAddress(newDish.address)" style="white-space: nowrap; padding: 0.5rem 1.1rem;">
+                定位
+              </button>
+            </div>
+
+            <!-- File Upload -->
+            <div class="file-upload-group">
+                <label>餐廳圖片{{ selectedFile ? '（已選）' : '' }}:</label>
+                <input type="file" @change="handleFileUpload" accept="image/*" class="input-field file-input">
+                <small v-if="selectedFile" style="color: var(--primary-color);">{{ selectedFile.name }}</small>
+            </div>
+
+            <n-select v-model:value="newDish.rarity" :options="rarityOptions" style="margin-bottom: 1rem;" />
+          </template>
+
+          <div class="modal-actions">
+             <n-button v-if="createFormExpanded" type="primary" :loading="uploading" @click="createDish">建立</n-button>
+             <n-button @click="showCreateDish = false">取消</n-button>
+          </div>
         </div>
 
-        <!-- File Upload -->
-        <div class="file-upload-group">
-            <label>餐廳圖片{{ selectedFile ? '（已選）' : '' }}:</label>
-            <input type="file" @change="handleFileUpload" accept="image/*" class="input-field file-input">
-            <small v-if="selectedFile" style="color: var(--primary-color);">✅ {{ selectedFile.name }}</small>
-        </div>
-
-        <select v-model="newDish.rarity" class="input-field">
-          <option value="common">普通 (Common)</option>
-          <option value="rare">稀有 (Rare)</option>
-          <option value="epic">史詩 (Epic)</option>
-          <option value="legend">傳說 (Legend)</option>
-        </select>
-        <div class="modal-actions">
-           <button class="btn-primary" @click="createDish" :disabled="uploading">
-             {{ uploading ? '上傳中...' : '建立' }}
-           </button>
-           <button class="btn-secondary" @click="showCreateDish = false">取消</button>
+        <!-- 右側：選到餐廳後展開的地圖 -->
+        <div v-if="newDish.lat && newDish.lng" class="modal-map">
+          <iframe :src="`https://www.google.com/maps?q=${newDish.lat},${newDish.lng}&z=16&output=embed`" title="地圖預覽"></iframe>
         </div>
       </div>
     </div>
@@ -1159,12 +1173,10 @@ fetchGroups()
     <div v-if="showAddToGroup" class="modal-overlay">
       <div class="glass-panel modal">
         <h3>將 "{{ selectedDish?.name }}" 加入群組</h3>
-        <select v-model="selectedGroupId" class="input-field">
-            <option v-for="g in groups" :key="g.id" :value="g.id">{{ g.name }}</option>
-        </select>
+        <n-select v-model:value="selectedGroupId" :options="groupOptions" placeholder="選擇群組" style="margin-bottom: 1rem;" />
         <div class="modal-actions">
-           <button class="btn-primary" @click="addToGroup">加入</button>
-           <button class="btn-secondary" @click="showAddToGroup = false">取消</button>
+           <n-button type="primary" @click="addToGroup">加入</n-button>
+           <n-button @click="showAddToGroup = false">取消</n-button>
         </div>
       </div>
     </div>
@@ -1181,19 +1193,20 @@ fetchGroups()
         <div style="display: flex; gap: 0.5rem;">
           <input v-model="editDishData.address" @input="onEditAddressInput" placeholder="地址" class="input-field" style="flex: 1;">
           <button class="btn-primary" @click="geocodeEditAddress(editDishData.address)" style="white-space: normal; line-height: 1.3; padding: 0.5rem 0.8rem;">
-            📍 定位<br><span style="font-size: 0.8em;">顯示地圖</span>
+            定位<br><span style="font-size: 0.8em;">顯示地圖</span>
           </button>
         </div>
-        <button class="btn-secondary" @click="refetchPlaceId" style="width: 100%;">🔍 重新搜尋餐廳資訊（恢復評分、電話等）</button>
+        <iframe v-if="editDishData.lat && editDishData.lng" class="mini-map" :src="`https://www.google.com/maps?q=${editDishData.lat},${editDishData.lng}&z=16&output=embed`" title="地圖預覽"></iframe>
+        <button class="btn-secondary" @click="refetchPlaceId" style="width: 100%;">重新搜尋餐廳資訊（恢復評分、電話等）</button>
         
         <!-- Edit Search Results List -->
-        <div v-if="editSearchResults.length > 0" style="border: 2px solid var(--primary-color); background: rgba(0,0,0,0.3); padding: 1rem; border-radius: 8px; margin: 1rem 0;">
-          <div style="font-weight: bold; margin-bottom: 0.5rem; color: var(--primary-color); font-size: 1.1rem;">✅ 選擇正確的餐廳 (共 {{ editSearchResults.length }} 家)：</div>
+        <div v-if="editSearchResults.length > 0" style="border: 2px solid var(--primary-color); background: rgba(50, 56, 42, 0.05); padding: 1rem; border-radius: 14px; margin: 1rem 0;">
+          <div style="font-weight: bold; margin-bottom: 0.5rem; color: var(--primary-color); font-size: 1.1rem;">選擇正確的餐廳 (共 {{ editSearchResults.length }} 家)：</div>
           <div style="max-height: 400px; overflow-y: auto; padding-right: 0.5rem;">
-            <div v-for="(result, idx) in editSearchResults" :key="idx" @click="selectEditPlace(result)" style="cursor: pointer; padding: 1rem; background: rgba(255,255,255,0.08); border-radius: 6px; margin-bottom: 0.8rem; border: 1px solid rgba(255,255,255,0.2); transition: all 0.2s; min-height: 60px;">
+            <div v-for="(result, idx) in editSearchResults" :key="idx" @click="selectEditPlace(result)" style="cursor: pointer; padding: 1rem; background: rgba(50, 56, 42, 0.05); border-radius: 14px; margin-bottom: 0.8rem; border: 1px solid rgba(50, 56, 42, 0.12); transition: all 0.2s; min-height: 60px;">
               <div style="font-weight: bold; font-size: 1rem; margin-bottom: 0.3rem;">{{ result.name }}</div>
               <div style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 0.2rem;">{{ result.formatted_address }}</div>
-              <div v-if="result.rating" style="font-size: 0.85rem; color: var(--accent);">⭐ {{ result.rating }} ({{ result.user_ratings_total }} 則評論)</div>
+              <div v-if="result.rating" style="font-size: 0.85rem; color: var(--accent);">★ {{ result.rating }} ({{ result.user_ratings_total }} 則評論)</div>
             </div>
           </div>
         </div>
@@ -1204,17 +1217,10 @@ fetchGroups()
             <input type="file" @change="handleEditFileUpload" accept="image/*" class="input-field file-input">
         </div>
 
-        <select v-model="editDishData.rarity" class="input-field">
-          <option value="common">普通 (Common)</option>
-          <option value="rare">稀有 (Rare)</option>
-          <option value="epic">史詩 (Epic)</option>
-          <option value="legend">傳說 (Legend)</option>
-        </select>
+        <n-select v-model:value="editDishData.rarity" :options="rarityOptions" style="margin-bottom: 1rem;" />
         <div class="modal-actions">
-           <button class="btn-primary" @click="updateDish" :disabled="uploading">
-             {{ uploading ? '更新中...' : '儲存' }}
-           </button>
-           <button class="btn-secondary" @click="showEditDish = false">取消</button>
+           <n-button type="primary" :loading="uploading" @click="updateDish">儲存</n-button>
+           <n-button @click="showEditDish = false">取消</n-button>
         </div>
       </div>
       </div>
@@ -1228,11 +1234,11 @@ fetchGroups()
             <div v-for="g in groups" :key="g.id" class="manage-item" v-show="g.is_owner">
                 <span>{{ g.name }}</span>
                 <button class="btn-small" :class="{ 'btn-active': g.is_public }" @click="toggleGroupPublic(g)">
-                    {{ g.is_public ? '🌐 公開中' : '🔒 私人' }}
+                    {{ g.is_public ? '公開中' : '私人' }}
                 </button>
                 <div class="manage-actions">
-                    <button class="btn-small" @click="openEditGroup(g)">✏️ 編輯</button>
-                    <button class="btn-small btn-danger" @click="deleteGroup(g)">🗑️ 刪除</button>
+                    <button class="btn-small" @click="openEditGroup(g)">編輯</button>
+                    <button class="btn-small btn-danger" @click="deleteGroup(g)">刪除</button>
                 </div>
             </div>
             <p v-if="groups.filter(g=>g.is_owner).length === 0" style="color:var(--text-muted)">你還沒有建立任何群組。</p>
@@ -1276,9 +1282,9 @@ fetchGroups()
     background: var(--card-bg);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 16px;
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(50, 56, 42, 0.08);
+    border-radius: 24px;
+    box-shadow: 0 20px 25px -5px rgba(60, 80, 30, 0.12);
     z-index: 0;
 }
 
@@ -1291,7 +1297,7 @@ fetchGroups()
     position: fixed !important; /* Force Viewport */
     inset: 0;
     z-index: 140; /* Below info-panel (150) */
-    background: rgba(0,0,0,0.7); 
+    background: rgba(50, 56, 42, 0.45); 
     backdrop-filter: blur(5px);
     cursor: default;
 }
@@ -1303,9 +1309,9 @@ fetchGroups()
 }
 
 .actions {
-    background: rgba(0,0,0,0.2);
+    background: rgba(50, 56, 42, 0.05);
     padding: 1rem;
-    border-radius: 8px;
+    border-radius: 14px;
     margin-bottom: 2rem;
 }
 
@@ -1335,7 +1341,7 @@ fetchGroups()
   position: fixed;
   top: 0; left: 0;
   width: 100%; height: 100%;
-  background: rgba(0,0,0,0.8);
+  background: rgba(50, 56, 42, 0.5);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
@@ -1351,7 +1357,7 @@ fetchGroups()
   display: flex;
   flex-direction: column;
   gap: 1.2rem;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 25px 50px -12px rgba(50, 56, 42, 0.45);
   max-height: 90vh; /* Limit height to 90% of viewport */
   overflow-y: auto; /* Enable vertical scrolling */
 }
@@ -1363,6 +1369,99 @@ fetchGroups()
   margin-top: 1.5rem;
 }
 
+/* 雙欄 modal：選到餐廳後展開成左表單、右地圖（比例同 info-panel：45% / 55%） */
+.modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  min-width: 0;
+}
+
+.modal-split {
+  max-width: 1000px;
+  width: 92%;
+  height: min(650px, 88vh);
+  max-height: none;
+  padding: 0;
+  gap: 0;
+  flex-direction: row;
+  overflow: hidden;
+}
+
+.modal-split .modal-form {
+  flex: 0 0 45%;
+  padding: 2rem 2.2rem;
+  overflow-y: auto;
+}
+
+.modal-map {
+  flex: 1;
+  position: relative;
+  background: var(--card-soft);
+  border-left: 1px solid var(--line-color);
+}
+
+.modal-map iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.search-result-item.selected {
+  background: rgba(111, 156, 70, 0.12);
+  box-shadow: inset 3px 0 0 var(--primary-color);
+}
+
+.manual-toggle {
+  background: none;
+  border: none;
+  padding: 0;
+  align-self: flex-start;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-family: var(--font-main);
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.manual-toggle:hover {
+  color: var(--primary-strong);
+}
+
+.geo-badge {
+  flex: none;
+  padding: 0.55rem 1.1rem;
+  border-radius: 999px;
+  background: rgba(111, 156, 70, 0.15);
+  color: var(--primary-strong);
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .modal-split {
+    flex-direction: column;
+    height: auto;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .modal-split .modal-form {
+    flex: none;
+    overflow-y: visible;
+  }
+
+  .modal-map {
+    min-height: 240px;
+    flex: none;
+    border-left: none;
+    border-top: 1px solid var(--line-color);
+  }
+}
+
 .form-group {
     margin-bottom: 1.2rem;
 }
@@ -1370,12 +1469,12 @@ fetchGroups()
 .form-group label {
     display: block;
     margin-bottom: 0.4rem;
-    color: var(--text-muted, #cbd5e1);
+    color: var(--text-muted, #8a917c);
     font-size: 0.95rem;
 }
 
 .required-asterisk {
-    color: #ef4444;
+    color: #c9695c;
     margin-left: 4px;
 }
 
@@ -1383,31 +1482,31 @@ fetchGroups()
   padding: 0.4rem 0.8rem;
   font-size: 0.85rem;
   background: transparent;
-  border: 1px solid rgba(255,255,255,0.2);
+  border: 1px solid rgba(50, 56, 42, 0.12);
   color: var(--text-muted);
   cursor: pointer;
-  border-radius: 6px;
+  border-radius: 999px;
   transition: all 0.2s;
 }
 .btn-small:hover {
-  background: rgba(255,255,255,0.1);
+  background: rgba(50, 56, 42, 0.08);
   color: var(--text-main);
-  border-color: rgba(255,255,255,0.4);
+  border-color: rgba(50, 56, 42, 0.2);
 }
 
 .btn-danger:hover {
-    background: rgba(239, 68, 68, 0.1);
-    border-color: #ef4444;
+    background: rgba(201, 105, 92, 0.1);
+    border-color: #c9695c;
     color: var(--text-muted);
 }
 
 .btn-highlight {
-    border-color: #facc15;
-    color: #facc15;
+    border-color: #5f8a3f;
+    color: #5f8a3f;
 }
 .btn-highlight:hover {
-    background: rgba(250, 204, 21, 0.1);
-    color: #fde047;
+    background: rgba(111, 156, 70, 0.12);
+    color: #5f8a3f;
 }
 
 /* Manage Groups List */
@@ -1424,9 +1523,9 @@ fetchGroups()
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: rgba(255,255,255,0.05);
+    background: rgba(50, 56, 42, 0.04);
     padding: 0.8rem 1rem;
-    border-radius: 8px;
+    border-radius: 14px;
     gap: 1rem;
 }
 
@@ -1444,18 +1543,18 @@ fetchGroups()
 }
 
 .btn-active {
-    border-color: #10b981;
-    color: #10b981;
-    background: rgba(16, 185, 129, 0.1);
+    border-color: #5f8a3f;
+    color: #5f8a3f;
+    background: rgba(111, 156, 70, 0.12);
 }
 
 .click-outside-overlay {
     position: absolute; /* Changed from fixed */
     inset: 0; /* Cover the parent glass-panel */
     z-index: 50;
-    background: rgba(0,0,0,0.4); 
+    background: rgba(50, 56, 42, 0.25); 
     backdrop-filter: blur(4px); /* Slightly reduced blur for localized effect */
-    border-radius: 16px; /* Match panel radius */
+    border-radius: 24px; /* Match panel radius */
     cursor: default;
     animation: fadeIn 0.3s ease;
 }
@@ -1478,7 +1577,7 @@ fetchGroups()
     flex-wrap: wrap;
     /* Removed width: 100% and border to let it flow next to buttons */
     padding-left: 1rem; /* Add visual separation */
-    border-left: 1px solid rgba(255,255,255,0.2); /* Vertical divider */
+    border-left: 1px solid rgba(50, 56, 42, 0.12); /* Vertical divider */
     /* REMOVED fixed height to allow wrapping content */
     margin-left: 0.5rem;
 }
@@ -1494,7 +1593,7 @@ fetchGroups()
 
 .group-tag-display {
     padding: 0.2rem 0.8rem;
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(50, 56, 42, 0.08);
     border-radius: 20px;
     font-size: 0.85rem;
     cursor: pointer;
@@ -1503,7 +1602,7 @@ fetchGroups()
 }
 
 .group-tag-display:hover {
-    background: rgba(255, 255, 255, 0.2);
+    background: rgba(50, 56, 42, 0.12);
 }
 
 .group-tag-display.active {
@@ -1516,7 +1615,7 @@ fetchGroups()
 .search-section {
     margin-bottom: 1.5rem;
     padding-bottom: 1rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    border-bottom: 1px solid rgba(50, 56, 42, 0.08);
 }
 
 .search-section label {
@@ -1529,14 +1628,14 @@ fetchGroups()
     margin-top: 0.8rem;
     max-height: 250px;
     overflow-y: auto;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 8px;
-    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(50, 56, 42, 0.12);
+    border-radius: 14px;
+    background: rgba(50, 56, 42, 0.06);
 }
 
 .search-result-item {
     padding: 0.8rem 1rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    border-bottom: 1px solid rgba(50, 56, 42, 0.08);
     cursor: pointer;
     transition: background 0.2s;
 }
@@ -1546,7 +1645,7 @@ fetchGroups()
 }
 
 .search-result-item:hover {
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(50, 56, 42, 0.08);
 }
 
 .info-panel {
@@ -1557,9 +1656,9 @@ fetchGroups()
     width: 1000px;
     height: 650px;
     background: var(--card-bg);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 16px;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(50, 56, 42, 0.08);
+    border-radius: 24px;
+    box-shadow: 0 25px 50px -12px rgba(60, 80, 30, 0.22);
     z-index: 150;
     display: flex;
     flex-direction: column;
@@ -1570,8 +1669,8 @@ fetchGroups()
     position: absolute;
     top: 12px;
     right: 12px;
-    background: rgba(0, 0, 0, 0.5);
-    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(50, 56, 42, 0.45);
+    border: 1px solid rgba(50, 56, 42, 0.12);
     border-radius: 50%;
     width: 32px;
     height: 32px;
@@ -1585,7 +1684,7 @@ fetchGroups()
 }
 
 .info-close:hover {
-    background: rgba(0, 0, 0, 0.7);
+    background: rgba(50, 56, 42, 0.6);
     color: white;
 }
 
@@ -1599,7 +1698,7 @@ fetchGroups()
     flex: 0 0 45%;
     padding: 1.5rem;
     overflow-y: auto;
-    border-right: 1px solid rgba(255, 255, 255, 0.1);
+    border-right: 1px solid rgba(50, 56, 42, 0.08);
     max-height: 650px;
 }
 
@@ -1620,7 +1719,7 @@ fetchGroups()
     height: 260px;
     border-radius: 12px;
     overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(50, 56, 42, 0.08);
     margin-bottom: 1rem;
 }
 
@@ -1634,12 +1733,12 @@ fetchGroups()
     width: 100%;
     height: 260px;
     border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(50, 56, 42, 0.08);
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 64px;
-    background: rgba(255, 255, 255, 0.05);
+    background: rgba(50, 56, 42, 0.04);
     margin-bottom: 1rem;
 }
 
@@ -1658,7 +1757,7 @@ fetchGroups()
 .stars {
     font-size: 1rem;
     font-weight: 600;
-    color: #fbbf24;
+    color: #d99a2b;
 }
 
 .review-count {
@@ -1692,7 +1791,7 @@ fetchGroups()
 .info-hours {
     margin-top: 1rem;
     padding-top: 1rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    border-top: 1px solid rgba(50, 56, 42, 0.08);
 }
 
 .hours-title {
@@ -1712,6 +1811,14 @@ fetchGroups()
     color: var(--text-muted);
     margin: 0.25rem 0;
     padding: 0.2rem 0;
+}
+
+.mini-map {
+    width: 100%;
+    height: 200px;
+    border: 1px solid var(--line-color);
+    border-radius: 14px;
+    flex: none;
 }
 
 .info-map {
@@ -1739,73 +1846,5 @@ fetchGroups()
     max-width: 1000px;
     max-height: 650px;
   }
-}
-.top-notification {
-    position: fixed;
-    top: 24px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: #28C76F; /* Default Success Green */
-    color: white;
-    padding: 10px 20px;
-    border-radius: 4px; /* Slightly rounded, like the image */
-    font-weight: 500;
-    font-size: 1rem;
-    z-index: 99999; /* Ensure top */
-    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-width: 300px;
-    justify-content: space-between;
-    animation: slideDown 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-    overflow: hidden; /* Clip the progress bar */
-}
-
-.top-notification .progress-bar {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    height: 4px;
-    background: rgba(255, 255, 255, 0.6);
-    width: 100%;
-    animation: countdown 3s linear forwards;
-}
-
-@keyframes countdown {
-    from { width: 100%; }
-    to { width: 0%; }
-}
-
-.top-notification.error {
-    background: #EA5455; /* Red for Error */
-}
-
-.top-notification .icon {
-    font-size: 1.2rem;
-    background: rgba(255,255,255,0.2);
-    border-radius: 50%;
-    width: 24px;
-    height: 24px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.top-notification .close-btn {
-    cursor: pointer;
-    font-size: 1.1rem;
-    opacity: 0.8;
-    transition: opacity 0.2s;
-    margin-left: auto;
-}
-
-.top-notification .close-btn:hover {
-    opacity: 1;
-}
-
-@keyframes slideDown {
-    from { transform: translate(-50%, -150%); opacity: 0; }
-    to { transform: translate(-50%, 0); opacity: 1; }
 }
 </style>

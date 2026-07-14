@@ -1,8 +1,10 @@
 <script setup>
 import { RouterLink, RouterView } from 'vue-router'
+import { NConfigProvider, NMessageProvider, NDialogProvider } from 'naive-ui'
+import { themeOverrides } from './theme'
 import { useAuthStore } from './stores/auth'
 import { computed, onMounted, ref } from 'vue'
-import axios from 'axios'
+import axios from './axios'
 
 const dailyVisits = ref(0)
 const isVisitExpanded = ref(false)
@@ -19,7 +21,7 @@ onMounted(() => {
     authStore.fetchUser()
   }
   // Record visit and get count
-  axios.post('/api/stats/visit')
+  axios.post('/stats/visit')
     .then(res => {
       if(res.data.success) dailyVisits.value = res.data.count
     })
@@ -39,11 +41,14 @@ const isFullWidthPage = computed(() => ['/nearby'].includes(route.path))
 </script>
 
 <template>
-  <header class="navbar glass-panel">
+  <n-config-provider abstract :theme-overrides="themeOverrides">
+  <n-message-provider placement="top">
+  <n-dialog-provider>
+  <header class="navbar">
     <div class="logo">
       <RouterLink to="/" class="logo-link">
-        <img src="/logo.png" alt="隨食抽 Logo" class="logo-image" />
         <span class="logo-text">隨食抽</span>
+        <span class="logo-sub">Restaurant Gacha</span>
       </RouterLink>
     </div>
     <nav>
@@ -58,7 +63,9 @@ const isFullWidthPage = computed(() => ['/nearby'].includes(route.path))
       <div v-else class="user-menu">
          <RouterLink to="/profile" class="profile-link">
              <img v-if="authStore.user?.avatar_url" :src="authStore.user.avatar_url" class="nav-avatar">
-             <span v-else class="nav-avatar-placeholder">👤</span>
+             <span v-else class="nav-avatar-placeholder">
+               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+             </span>
              <span class="nav-username">{{ authStore.user?.name }}</span>
          </RouterLink>
          <div class="divider"></div>
@@ -80,10 +87,13 @@ const isFullWidthPage = computed(() => ['/nearby'].includes(route.path))
     :class="{ 'expanded': isVisitExpanded }" 
     @click="toggleVisitBadge"
   >
-    <span class="visit-icon">👀</span>
+    <svg class="visit-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/></svg>
     <span class="visit-text">瀏覽人數:</span>
     <span>{{ dailyVisits }}</span>
   </div>
+  </n-dialog-provider>
+  </n-message-provider>
+  </n-config-provider>
 </template>
 
 <style scoped>
@@ -95,44 +105,44 @@ const isFullWidthPage = computed(() => ['/nearby'].includes(route.path))
     overflow: hidden; /* Ensure no scrollbars from map */
 }
 .navbar {
-  margin: 1rem;
-  padding: 0.8rem 2rem;
+  padding: 1rem 3rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
   position: sticky;
-  top: 1rem;
+  top: 0;
   z-index: 100;
+  background: rgba(251, 252, 246, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line-color);
 }
 
 .logo-link {
   display: flex;
-  align-items: center;
+  align-items: baseline;
+  gap: 0.9rem;
   text-decoration: none;
-  transition: transform 0.2s;
 }
 
-.logo-link:hover {
-  transform: scale(1.05);
-}
-.logo-image {
-  height: 60px; /* Increased size */
-  width: auto;
-  object-fit: contain;
-  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2)); /* Add shadow for depth */
+.logo-link:hover .logo-text {
+  color: var(--primary-color);
 }
 
 .logo-text {
-  font-size: 1.5rem;
-  font-weight: 800;
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  font-weight: 600;
   color: var(--text-main);
-  margin-left: 0.8rem;
-  letter-spacing: 1px;
-  /* Optional: Add gradient if desired, matching original style */
-  background: linear-gradient(to right, #fff, #94a3b8);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  letter-spacing: 0.25em;
+  transition: color 0.2s;
+}
+
+.logo-sub {
+  font-size: 0.62rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--text-muted);
 }
 
 nav {
@@ -144,6 +154,8 @@ nav {
 .nav-link {
   color: var(--text-muted);
   font-weight: 500;
+  font-size: 0.9rem;
+  letter-spacing: 0.12em;
   transition: color 0.2s;
   position: relative;
   text-decoration: none;
@@ -159,10 +171,8 @@ nav {
   bottom: -4px;
   left: 0;
   width: 100%;
-  height: 2px;
+  height: 1px;
   background: var(--primary-color);
-  box-shadow: 0 0 8px var(--primary-color);
-  border-radius: 2px;
 }
 
 .user-menu {
@@ -183,7 +193,7 @@ nav {
 }
 
 .profile-link:hover {
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(50, 56, 42, 0.06);
 }
 
 .nav-avatar {
@@ -191,18 +201,18 @@ nav {
     height: 32px;
     border-radius: 50%;
     object-fit: cover;
-    border: 2px solid rgba(255, 255, 255, 0.2);
+    border: 2px solid var(--line-color);
 }
 
 .nav-avatar-placeholder {
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.1);
+    background: #eef4e2;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.2rem;
+    color: var(--text-muted);
 }
 
 .nav-username {
@@ -216,12 +226,12 @@ nav {
 .divider {
   width: 1px;
   height: 24px;
-  background: rgba(255,255,255,0.1);
+  background: var(--line-color);
 }
 
 .container {
   flex: 1;
-  padding: 2rem 1rem;
+  padding: 1.25rem 1rem;
   max-width: 1200px;
   margin: 0 auto;
   width: 100%;
@@ -247,11 +257,12 @@ nav {
 
 .app-footer {
   text-align: center;
-  padding: 1.5rem;
+  padding: 1.1rem 1.5rem;
   color: var(--text-muted);
-  font-size: 0.8rem;
-  margin-top: auto; /* Push to bottom if flex column */
-  border-top: 1px solid rgba(255,255,255,0.05);
+  font-size: 0.7rem;
+  letter-spacing: 0.25em;
+  margin-top: auto;
+  border-top: 1px solid var(--line-color);
 }
 
 .visit-badge {
@@ -263,27 +274,21 @@ nav {
   align-items: center;
   gap: 6px;
   padding: 8px 16px;
-  background: rgba(30, 41, 59, 0.8); /* Darker background for floating */
+  background: var(--card-bg);
   backdrop-filter: blur(8px);
-  border-radius: 20px;
+  border-radius: 999px;
   font-size: 0.85rem;
   color: var(--text-muted);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-  transition: all 0.3s ease;
-  opacity: 0.8; /* Slightly transparent to not be too attention grabbing */
+  border: var(--glass-border);
+  box-shadow: var(--shadow-sm);
+  transition: color 0.2s, border-color 0.2s;
   cursor: pointer;
 }
 
-.visit-badge:hover {
-  opacity: 1;
-  transform: translateY(-2px);
-  background: rgba(30, 41, 59, 0.95);
+.visit-badge:hover,
+.visit-badge.expanded {
   color: var(--text-main);
-}
-
-.visit-icon {
-  font-size: 1rem;
+  border-color: var(--primary-color);
 }
 
 .visit-text {
@@ -291,34 +296,12 @@ nav {
   overflow: hidden;
   opacity: 0;
   white-space: nowrap;
-  transition: all 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55); /* Bouncy transition */
+  transition: max-width 0.3s ease, opacity 0.3s ease;
 }
 
-/* Toggle expansion on click state */
 .visit-badge.expanded .visit-text {
   max-width: 100px;
   opacity: 1;
   margin-right: 4px;
-}
-
-/* Jelly Animation */
-.visit-badge:active {
-  transform: scale(0.95);
-}
-
-.visit-badge.expanded {
-  background: rgba(30, 41, 59, 0.95);
-  color: var(--text-main);
-  animation: jelly 0.6s ease-in-out both;
-}
-
-@keyframes jelly {
-  0% { transform: scale(1, 1); }
-  30% { transform: scale(1.25, 0.75); }
-  40% { transform: scale(0.75, 1.25); }
-  50% { transform: scale(1.15, 0.85); }
-  65% { transform: scale(0.95, 1.05); }
-  75% { transform: scale(1.05, 0.95); }
-  100% { transform: scale(1, 1); }
 }
 </style>

@@ -25,11 +25,13 @@ const router = createRouter({
             path: '/gacha',
             name: 'gacha',
             component: () => import('../views/GachaView.vue'),
+            meta: { requiresAuth: true }
         },
         {
             path: '/restaurants',
             name: 'restaurants',
             component: () => import('../views/RestaurantsView.vue'),
+            meta: { requiresAuth: true }
         },
         {
             path: '/nearby',
@@ -52,23 +54,16 @@ const router = createRouter({
             path: '/profile',
             name: 'profile',
             component: () => import('../views/ProfileView.vue'),
-        },
-        {
-            path: '/terminal',
-            name: 'terminal',
-            component: () => import('../views/TerminalView.vue'),
             meta: { requiresAuth: true }
         },
     ],
 });
 
-// Navigation guard
+// Navigation guard：只有標記 requiresAuth 的頁面需要登入
 router.beforeEach((to, from, next) => {
-    const publicPages = ['/login', '/register'];
-    const authRequired = !publicPages.includes(to.path);
     const loggedIn = localStorage.getItem('token');
 
-    if (authRequired && !loggedIn) {
+    if (to.meta.requiresAuth && !loggedIn) {
         return next('/login');
     }
 

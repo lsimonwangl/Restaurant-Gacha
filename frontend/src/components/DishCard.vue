@@ -27,7 +27,9 @@ const handleExpand = (event) => {
        @click="handleExpand">
     <div class="card-image-wrapper">
       <img v-if="dish.image_url" :src="dish.image_url" alt="Food" class="card-img">
-      <div v-else class="card-img-placeholder">🍽️</div>
+      <div v-else class="card-img-placeholder">
+        <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M7 3v7a2 2 0 0 0 2 2v9"/><path d="M5 3v4M9 3v4"/><path d="M16 3c-1.5 1.5-2 4-2 6 0 1.5 1 3 2 3v9"/></svg>
+      </div>
       <span class="badge-overlay">{{ dish.rarity === 'common' ? '普通' : dish.rarity === 'rare' ? '稀有' : dish.rarity === 'epic' ? '史詩' : '傳說' }}</span>
     </div>
     
@@ -55,8 +57,8 @@ const handleExpand = (event) => {
         <div class="card-actions">
            <slot name="actions">
                <button class="btn-small" @click.stop="emit('add-to-group', dish)">加入群組</button>
-               <button class="btn-small btn-edit" @click.stop="emit('edit', dish)">✏️</button>
-               <button class="btn-small btn-danger" @click.stop="emit('delete', dish)">🗑️</button>
+               <button class="btn-small btn-edit" @click.stop="emit('edit', dish)">編輯</button>
+               <button class="btn-small btn-danger" @click.stop="emit('delete', dish)">刪除</button>
            </slot>
         </div>
       </div>
@@ -67,8 +69,8 @@ const handleExpand = (event) => {
 <style scoped>
 .dish-card {
   background: var(--card-bg);
-  border-radius: 12px;
-  border: 1px solid rgba(255,255,255,0.05); /* Subtle border */
+  border-radius: 24px;
+  border: 1px solid rgba(50, 56, 42, 0.04); /* Subtle border */
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -92,26 +94,26 @@ const handleExpand = (event) => {
 
 /* Base Shadow */
 .dish-card.floating-active {
-    box-shadow: 0 25px 50px -12px rgba(0,0,0,0.8);
+    box-shadow: 0 25px 50px -12px rgba(60, 80, 30, 0.3);
 }
 
 /* Rarity Neon Glows for Floating State */
 .dish-card.floating-active.common {
-    box-shadow: 0 0 20px rgba(148, 163, 184, 0.4), 0 25px 50px -12px rgba(0,0,0,0.8);
-    border-color: #94a3b8;
+    box-shadow: 0 0 20px rgba(163, 155, 141, 0.4), 0 25px 50px -12px rgba(60, 80, 30, 0.3);
+    border-color: var(--text-muted);
 }
 .dish-card.floating-active.rare {
-    box-shadow: 0 0 25px rgba(59, 130, 246, 0.5), 0 25px 50px -12px rgba(0,0,0,0.8);
-    border-color: #60a5fa;
+    box-shadow: 0 0 25px rgba(122, 156, 192, 0.5), 0 25px 50px -12px rgba(60, 80, 30, 0.3);
+    border-color: #7a9cc0;
 }
 .dish-card.floating-active.epic {
-    box-shadow: 0 0 30px rgba(139, 92, 246, 0.6), 0 25px 50px -12px rgba(0,0,0,0.8);
-    border-color: #a78bfa;
+    box-shadow: 0 0 30px rgba(165, 138, 192, 0.6), 0 25px 50px -12px rgba(60, 80, 30, 0.3);
+    border-color: #a58ac0;
 }
 .dish-card.floating-active.legend {
-    box-shadow: 0 0 40px rgba(234, 179, 8, 0.8), 0 25px 50px -12px rgba(0,0,0,0.8);
-    border-color: #facc15;
-    background: linear-gradient(135deg, rgba(30,41,59,1) 0%, rgba(30,41,59,0.9) 100%);
+    box-shadow: 0 0 40px rgba(222, 172, 35, 0.6), 0 25px 50px -12px rgba(60, 80, 30, 0.3);
+    border-color: #deac23;
+    background: linear-gradient(135deg, #fbfcf6 0%, #eef4e2 100%);
 }
 
 @keyframes popIn {
@@ -122,15 +124,33 @@ const handleExpand = (event) => {
 
 .dish-card:not(.floating-active):hover {
     transform: translateY(-8px);
-    box-shadow: 0 12px 24px -4px rgba(0,0,0,0.4);
-    border-color: rgba(255,255,255,0.2);
+    box-shadow: 0 12px 24px -4px rgba(60, 80, 30, 0.25);
+    border-color: rgba(50, 56, 42, 0.12);
+}
+
+/* 稀有度常駐光暈：淺色底上用彩色 halo 呈現等級感 */
+.dish-card.rare {
+    border-color: rgba(122, 156, 192, 0.55);
+    box-shadow: 0 0 14px rgba(122, 156, 192, 0.35);
+}
+.dish-card.epic {
+    border-color: rgba(165, 138, 192, 0.65);
+    box-shadow: 0 0 20px rgba(165, 138, 192, 0.45);
+}
+.dish-card.legend {
+    border-color: rgba(222, 172, 35, 0.8);
+    animation: legend-pulse 2.6s ease-in-out infinite;
+}
+@keyframes legend-pulse {
+    0%, 100% { box-shadow: 0 0 16px rgba(222, 172, 35, 0.4); }
+    50% { box-shadow: 0 0 34px rgba(222, 172, 35, 0.75); }
 }
 
 /* Rarity Borders/Glows on Hover */
-.dish-card.common:hover { border-color: #64748b; }
-.dish-card.rare:hover { box-shadow: 0 12px 24px -4px rgba(59, 130, 246, 0.3); border-color: #3b82f6; }
-.dish-card.epic:hover { box-shadow: 0 12px 24px -4px rgba(139, 92, 246, 0.4); border-color: #8b5cf6; }
-.dish-card.legend:hover { box-shadow: 0 12px 24px -4px rgba(234, 179, 8, 0.5); border-color: #eab308; }
+.dish-card.common:hover { border-color: #8a8377; }
+.dish-card.rare:hover { box-shadow: 0 0 22px rgba(122, 156, 192, 0.55), 0 12px 24px -4px rgba(122, 156, 192, 0.3); border-color: #7a9cc0; }
+.dish-card.epic:hover { box-shadow: 0 0 28px rgba(165, 138, 192, 0.65), 0 12px 24px -4px rgba(165, 138, 192, 0.4); border-color: #a58ac0; }
+.dish-card.legend:hover { box-shadow: 0 0 40px rgba(222, 172, 35, 0.85), 0 12px 24px -4px rgba(222, 172, 35, 0.5); border-color: #deac23; animation: none; }
 
 
 .card-img {
@@ -146,7 +166,7 @@ const handleExpand = (event) => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(50, 56, 42, 0.04);
   font-size: 3rem;
   color: var(--text-muted);
 }
@@ -160,13 +180,13 @@ const handleExpand = (event) => {
   flex: 1;
   display: flex;
   flex-direction: column;
-  background: linear-gradient(180deg, rgba(30,41,59,0) 0%, rgba(15,23,42,0.4) 100%);
+  background: linear-gradient(180deg, rgba(50, 56, 42, 0) 0%, rgba(50, 56, 42, 0.04) 100%);
 }
 
 .card-body h3 {
     margin-bottom: 0.4rem;
     padding-bottom: 0.2rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    border-bottom: 1px solid rgba(50, 56, 42, 0.08);
     font-size: 1.2rem;
     white-space: nowrap;
     overflow: hidden;
@@ -200,9 +220,9 @@ const handleExpand = (event) => {
     color: var(--text-main); /* Highlight text slightly when expanded */
 }
 
-.dish-card.rare .badge { color: #60a5fa; background: rgba(59, 130, 246, 0.1); }
-.dish-card.epic .badge { color: #a78bfa; background: rgba(139, 92, 246, 0.1); }
-.dish-card.legend .badge { color: #facc15; background: rgba(234, 179, 8, 0.15); }
+.dish-card.rare .badge { color: #7a9cc0; background: rgba(122, 156, 192, 0.1); }
+.dish-card.epic .badge { color: #a58ac0; background: rgba(165, 138, 192, 0.1); }
+.dish-card.legend .badge { color: #a87d16; background: rgba(222, 172, 35, 0.15); }
 
 /* Card Footer & Actions */
 .card-footer {
@@ -216,28 +236,28 @@ const handleExpand = (event) => {
     gap: 0.5rem;
     margin-top: 0.5rem;
     padding-top: 0.8rem;
-    border-top: 1px solid rgba(255,255,255,0.1);
+    border-top: 1px solid rgba(50, 56, 42, 0.08);
 }
 
 .btn-small {
   padding: 0.4rem 0.8rem;
   font-size: 0.85rem;
   background: transparent;
-  border: 1px solid rgba(255,255,255,0.2);
+  border: 1px solid rgba(50, 56, 42, 0.12);
   color: var(--text-muted);
   cursor: pointer;
-  border-radius: 6px;
+  border-radius: 999px;
   transition: all 0.2s;
 }
 .btn-small:hover {
-  background: rgba(255,255,255,0.1);
+  background: rgba(50, 56, 42, 0.08);
   color: var(--text-main);
-  border-color: rgba(255,255,255,0.4);
+  border-color: rgba(50, 56, 42, 0.2);
 }
 
 .btn-danger:hover {
-    background: rgba(239, 68, 68, 0.1);
-    border-color: #ef4444;
+    background: rgba(201, 105, 92, 0.1);
+    border-color: #c9695c;
     color: var(--text-muted);
 }
 
@@ -249,10 +269,10 @@ const handleExpand = (event) => {
 }
 
 /* Rarity specific border lines on image wrapper */
-.dish-card.common .card-image-wrapper { border-top-color: #64748b; }
-.dish-card.rare .card-image-wrapper { border-top-color: #3b82f6; }
-.dish-card.epic .card-image-wrapper { border-top-color: #8b5cf6; }
-.dish-card.legend .card-image-wrapper { border-top-color: #eab308; }
+.dish-card.common .card-image-wrapper { border-top-color: #8a8377; }
+.dish-card.rare .card-image-wrapper { border-top-color: #7a9cc0; }
+.dish-card.epic .card-image-wrapper { border-top-color: #a58ac0; }
+.dish-card.legend .card-image-wrapper { border-top-color: #deac23; }
 
 .badge-overlay {
   position: absolute;
@@ -263,7 +283,7 @@ const handleExpand = (event) => {
   font-size: 0.75rem;
   font-weight: bold;
   backdrop-filter: blur(4px);
-  box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+  box-shadow: 0 2px 4px rgba(60, 80, 30, 0.3);
   z-index: 10;
   color: white;
   pointer-events: none; /* Let clicks pass through to image if needed */
@@ -280,9 +300,9 @@ const handleExpand = (event) => {
 .mini-group-tag {
     font-size: 0.75rem;
     padding: 2px 8px;
-    border-radius: 4px;
-    background: rgba(255,255,255,0.05);
-    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 999px;
+    background: rgba(50, 56, 42, 0.04);
+    border: 1px solid rgba(50, 56, 42, 0.08);
     color: var(--text-muted);
 }
 
@@ -297,9 +317,9 @@ const handleExpand = (event) => {
 }
 
 .mini-group-tag.clickable:hover {
-    background: rgba(239, 68, 68, 0.1);
-    border-color: rgba(239, 68, 68, 0.4);
-    color: #ef4444;
+    background: rgba(201, 105, 92, 0.1);
+    border-color: rgba(201, 105, 92, 0.4);
+    color: #c9695c;
 }
 
 .remove-x {

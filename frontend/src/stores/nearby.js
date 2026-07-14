@@ -1,10 +1,25 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 
+const CACHE_KEY = 'nearby-cache'
+// 掃描策略改變時 +1，舊快取（不同排序邏輯的結果）自動作廢
+const CACHE_VERSION = 2
+
+const loadCache = () => {
+    try {
+        const c = JSON.parse(localStorage.getItem(CACHE_KEY)) || {}
+        return c.version === CACHE_VERSION ? c : {}
+    } catch {
+        return {}
+    }
+}
+
 export const useNearbyStore = defineStore('nearby', () => {
-    const restaurants = ref([])
-    const lastLocation = ref(null)
-    const lastSearchTime = ref(0)
+    // 原本快取只存在記憶體，F5 重新整理就消失、每次進頁面都重掃；改為從 localStorage 還原
+    const cached = loadCache()
+    const restaurants = ref(cached.restaurants || [])
+    const lastLocation = ref(cached.lastLocation || null)
+    const lastSearchTime = ref(cached.lastSearchTime || 0)
 
     // Distance threshold in meters (e.g., 200m)
     // If user moves less than this, we reuse cache.
@@ -49,6 +64,16 @@ export const useNearbyStore = defineStore('nearby', () => {
         restaurants.value = data
         lastLocation.value = loc
         lastSearchTime.value = Date.now()
+        try {
+            localStorage.setItem(CACHE_KEY, JSON.stringify({
+                version: CACHE_VERSION,
+                restaurants: data,
+                lastLocation: loc,
+                lastSearchTime: lastSearchTime.value
+            }))
+        } catch (e) {
+            console.warn('Nearby cache persist failed:', e)
+        }
     }
 
     return {

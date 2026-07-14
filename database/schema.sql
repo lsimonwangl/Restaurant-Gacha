@@ -3,7 +3,7 @@ CREATE TABLE IF NOT EXISTS `users` (
   email VARCHAR(255) NOT NULL UNIQUE,
   password VARCHAR(255) NOT NULL,
   name VARCHAR(255) NOT NULL,
-  avatar_url VARCHAR(255),
+  avatar_url VARCHAR(1024),
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS `dishes` (
   id VARCHAR(36) PRIMARY KEY,
   name VARCHAR(255) NOT NULL,
   description TEXT,
-  image_url VARCHAR(255),
+  image_url VARCHAR(1024),
   address VARCHAR(500),
   lat DECIMAL(10,7),
   lng DECIMAL(10,7),

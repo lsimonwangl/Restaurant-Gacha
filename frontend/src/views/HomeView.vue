@@ -141,21 +141,22 @@ onMounted(async () => {
   <div class="dashboard">
     <!-- Floating Background Elements -->
     <div class="background-shapes">
-        <span class="shape shape-1">🍕</span>
-        <span class="shape shape-2">🍣</span>
-        <span class="shape shape-3">🍜</span>
-        <span class="shape shape-4">🍔</span>
-        <span class="shape shape-5">🍦</span>
-        <span class="shape shape-6">🍱</span>
+        <span class="shape shape-1"></span>
+        <span class="shape shape-2"></span>
+        <span class="shape shape-3"></span>
+        <span class="shape shape-4"></span>
+        <span class="shape shape-5"></span>
+        <span class="shape shape-6"></span>
     </div>
 
-    <div class="glass-panel hero">
-      <h1>👋 嗨，{{ authStore.user?.name || '美食家' }}</h1>
-      <p style="color: var(--secondary-color); font-size: 1.2rem;">{{ greeting }}</p>
-      
-      <div class="action-buttons" style="margin-top: 2rem;">
-        <RouterLink to="/gacha" class="btn-primary" style="font-size: 1.2rem; padding: 1rem 2rem; text-decoration: none;">
-          🎲 開始抽卡
+    <div class="hero">
+      <p class="kicker">Daily Restaurant Draw</p>
+      <h1>嗨，{{ authStore.user?.name || '美食家' }}<span class="hero-period">.</span></h1>
+      <p class="hero-greeting">{{ greeting }}</p>
+
+      <div class="action-buttons">
+        <RouterLink to="/gacha" class="btn-primary hero-cta">
+          開始抽卡
         </RouterLink>
       </div>
     </div>
@@ -164,17 +165,18 @@ onMounted(async () => {
       <!-- 1. Achievements Dashboard (New) -->
       <div class="glass-panel stat-card dashboard-card">
           <div class="card-header-row">
-            <h3>🏆 成就紀錄</h3>
+            <span class="card-index">01</span>
+            <h3>成就紀錄</h3>
           </div>
           <div class="dashboard-stats">
               <div class="stat-item">
                   <span class="stat-value highlight">{{ userStats.currentStreak }}<small>天</small></span>
-                  <span class="stat-label">🔥 連續登入</span>
+                  <span class="stat-label">連續登入</span>
               </div>
               <div class="stat-divider"></div>
               <div class="stat-item">
                   <span class="stat-value">{{ userStats.totalLoginDays }}<small>天</small></span>
-                  <span class="stat-label">📅 總登入</span>
+                  <span class="stat-label">總登入</span>
               </div>
           </div>
       </div>
@@ -182,13 +184,14 @@ onMounted(async () => {
       <!-- 2. Today's Fortune (Modified) -->
       <div class="glass-panel stat-card fortune-card">
         <div class="card-header-row">
-            <h3>🔥 今日運勢</h3>
+            <span class="card-index">02</span>
+            <h3>今日運勢</h3>
         </div>
         
         <div v-if="lastDraw" class="fortune-content">
            <div class="fortune-image-wrapper">
              <img v-if="lastDraw.image_url" :src="lastDraw.image_url" class="fortune-img">
-             <span v-else class="no-img-placeholder">🍲</span>
+             <span v-else class="no-img-placeholder"></span>
              
              <!-- Rarity Badge Overlay -->
              <span class="rarity-tag" :class="lastDraw.rarity">
@@ -202,8 +205,7 @@ onMounted(async () => {
            </div>
         </div>
         <div v-else class="stat-content-centered empty-state">
-            <span class="empty-icon">❓</span>
-            <p style="color: var(--text-muted); margin: 0.5rem 0 1.5rem;">尚未抽卡</p>
+            <p style="color: var(--text-muted); margin: 0.25rem 0 1rem;">尚未抽卡</p>
             <button @click="quickDraw" :disabled="drawing" class="btn-small">
                 {{ drawing ? '抽卡中...' : '快來抽一張' }}
             </button>
@@ -212,17 +214,18 @@ onMounted(async () => {
 
       <!-- 3. Collection Stats -->
       <div class="glass-panel stat-card">
-        <h3>⭐ 餐廳圖鑑</h3>
+        <div class="card-header-row">
+            <span class="card-index">03</span>
+            <h3>餐廳圖鑑</h3>
+        </div>
         <div class="stat-content-centered">
-            <p style="font-size: 3rem; font-weight: 800; line-height: 1; margin-bottom: 0.5rem; background: linear-gradient(to right, #fbbf24, #d97706); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
-                {{ dishCount }}
-            </p>
-            <p style="color: var(--text-muted); margin-bottom: 2rem;">收錄餐廳數</p>
+            <p class="big-number">{{ dishCount }}</p>
+            <p class="stat-label" style="margin-bottom: 1rem;">收錄餐廳數</p>
             
             <div class="mini-gallery" v-if="dishes.length > 0">
             <div v-for="dish in dishes.slice(0, 9)" :key="dish.id" class="mini-thumb">
                 <img v-if="dish.image_url" :src="dish.image_url" :title="dish.name">
-                <span v-else class="no-img">🍽️</span>
+                <span v-else class="no-img"></span>
             </div>
             <div v-if="dishes.length > 9" class="mini-thumb more">
                 +{{ dishes.length - 9 }}
@@ -242,14 +245,35 @@ onMounted(async () => {
   padding: 1rem 0;
 }
 
+/* 開放式編輯排版：無框、靠左、大級距 */
 .hero {
-  text-align: center;
-  padding: 5rem 2rem;
-  background: linear-gradient(180deg, rgba(30, 41, 59, 0.4) 0%, rgba(30, 41, 59, 0.8) 100%);
-  border: 1px solid rgba(255,255,255,0.05);
+  text-align: left;
+  padding: 2rem 0 1.5rem;
   position: relative;
-  z-index: 2; /* Keep content above background */
-  backdrop-filter: blur(8px); /* Blur the shapes behind */
+  z-index: 2;
+}
+
+.hero-greeting {
+  color: var(--text-muted);
+  font-size: 1.05rem;
+  letter-spacing: 0.08em;
+  margin: 0.8rem 0 0;
+  max-width: 36em;
+}
+
+.hero-period {
+  color: var(--primary-color);
+}
+
+.action-buttons {
+  margin-top: 1.5rem;
+}
+
+.hero-cta {
+  font-size: 1rem;
+  padding: 0.8rem 2.5rem;
+  text-decoration: none;
+  letter-spacing: 0.25em;
 }
 
 /* Background Animation */
@@ -264,16 +288,19 @@ onMounted(async () => {
 
 .shape {
     position: absolute;
-    font-size: 3rem;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(111, 156, 70, 0.35), transparent 70%);
     opacity: 0.15;
     animation: float 20s infinite linear;
 }
 
 .shape-1 { top: 10%; left: 10%; animation-duration: 25s; }
-.shape-2 { top: 20%; right: 20%; animation-duration: 30s; animation-delay: -5s; font-size: 5rem; }
+.shape-2 { top: 20%; right: 20%; animation-duration: 30s; animation-delay: -5s; width: 200px; height: 200px; }
 .shape-3 { bottom: 30%; left: 15%; animation-duration: 22s; animation-delay: -10s; }
-.shape-4 { bottom: 10%; right: 10%; animation-duration: 28s; animation-delay: -15s; font-size: 4rem; }
-.shape-5 { top: 50%; left: 50%; animation-duration: 35s; font-size: 6rem; opacity: 0.1; }
+.shape-4 { bottom: 10%; right: 10%; animation-duration: 28s; animation-delay: -15s; width: 160px; height: 160px; }
+.shape-5 { top: 50%; left: 50%; animation-duration: 35s; width: 240px; height: 240px; opacity: 0.1; }
 .shape-6 { top: 80%; left: 40%; animation-duration: 20s; }
 
 @keyframes float {
@@ -284,28 +311,21 @@ onMounted(async () => {
 }
 
 .hero h1 {
-  font-size: 3rem;
-  font-weight: 800;
-  margin-bottom: 0.5rem;
-  background: linear-gradient(to right, #fff, #94a3b8);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.action-buttons {
-    display: flex;
-    justify-content: center;
-    gap: 1rem;
+  font-size: clamp(2.2rem, 4.5vw, 3.4rem);
+  font-weight: 700;
+  margin: 0.8rem 0 0;
+  color: var(--text-main);
+  line-height: 1.15;
 }
 
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 2rem;
+  gap: 1.5rem;
 }
 
 .stat-card {
-  padding: 2rem;
+  padding: 1.5rem;
   display: flex;
   flex-direction: column;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
@@ -316,16 +336,34 @@ onMounted(async () => {
 /* ... existing hover ... */
 .stat-card:hover {
     transform: translateY(-5px);
-    box-shadow: 0 10px 25px rgba(0,0,0,0.5); /* Enhanced shadow for depth */
+    box-shadow: var(--shadow-lg);
 }
 
 .stat-card h3 {
-    font-size: 1.4rem;
+    font-family: var(--font-main);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
     color: var(--text-main);
-    border-bottom: 1px solid rgba(255,255,255,0.1);
-    padding-bottom: 0.5rem;
-    margin-bottom: 0; /* No margin at all */
+    margin: 0;
     text-align: left;
+}
+
+.card-index {
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    font-style: italic;
+    color: var(--primary-color);
+    margin-right: 0.75rem;
+}
+
+.big-number {
+    font-family: var(--font-display);
+    font-size: 3.2rem;
+    font-weight: 700;
+    line-height: 1;
+    margin: 0.75rem 0 0.4rem;
+    color: var(--primary-color);
 }
 
 /* Center content inside the card specifically */
@@ -334,35 +372,36 @@ onMounted(async () => {
     flex-direction: column;
     align-items: center;
     text-align: center;
-    margin-top: -1rem; /* Pull content UPWARDS drastically */
+    margin-top: 1rem;
 }
 
 .mini-gallery {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+    grid-template-columns: repeat(auto-fill, 64px);
+    justify-content: center;
     gap: 10px;
     width: 100%;
-    margin-top: 1rem; /* Fixed margin instead of auto */
+    margin-top: 1rem;
 }
 
 .mini-thumb {
     width: 100%;
     aspect-ratio: 1; /* Square for consistency */
-    border-radius: 8px;
+    border-radius: 12px;
     overflow: hidden;
-    background: rgba(0,0,0,0.2);
+    background: #eef4e2;
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 1.2rem;
-    border: 1px solid rgba(255,255,255,0.05);
+    border: 1px solid var(--line-color);
     transition: transform 0.2s;
 }
 
 .mini-thumb:hover {
     transform: scale(1.1);
     z-index: 10;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    box-shadow: 0 4px 12px rgba(60, 80, 30, 0.3);
 }
 
 .mini-thumb img {
@@ -372,7 +411,7 @@ onMounted(async () => {
 }
 
 .mini-thumb.more {
-    background: rgba(255,255,255,0.1);
+    background: rgba(50, 56, 42, 0.06);
     color: var(--text-muted);
     font-size: 0.9rem;
     font-weight: 600;
@@ -387,12 +426,6 @@ onMounted(async () => {
   .stats-grid {
     grid-template-columns: 1fr;
   }
-}
-
-.empty-icon {
-    font-size: 4rem;
-    color: rgba(255,255,255,0.1);
-    margin-bottom: 0.5rem;
 }
 
 /* Fortune Card Specifics */
@@ -410,7 +443,7 @@ onMounted(async () => {
     border-radius: 12px;
     overflow: hidden;
     margin-bottom: 1rem;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    box-shadow: 0 8px 20px -8px rgba(60, 80, 30, 0.35);
 }
 
 .fortune-img {
@@ -428,26 +461,23 @@ onMounted(async () => {
     position: absolute;
     top: 10px;
     right: 10px;
-    padding: 4px 12px;
-    border-radius: 20px;
-    font-size: 0.85rem;
-    font-weight: bold;
-    color: white;
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    color: #ffffff;
     text-transform: uppercase;
     backdrop-filter: blur(4px);
-    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    box-shadow: 0 2px 8px rgba(60, 80, 30, 0.3);
 }
 
-.rarity-tag.common { background: rgba(148, 163, 184, 0.9); }
-.rarity-tag.rare { background: rgba(59, 130, 246, 0.9); }
-.rarity-tag.epic { 
-    background: linear-gradient(135deg, #a855f7 0%, #d946ef 100%);
-    box-shadow: 0 2px 10px rgba(168, 85, 247, 0.4);
-}
-.rarity-tag.legend { 
-    background: linear-gradient(135deg, #facc15 0%, #eab308 100%);
-    box-shadow: 0 2px 10px rgba(234, 179, 8, 0.5);
-    border: 1px solid rgba(255, 255, 255, 0.3);
+.rarity-tag.common { background: rgba(163, 155, 141, 0.95); }
+.rarity-tag.rare { background: rgba(122, 156, 192, 0.95); box-shadow: 0 0 12px rgba(122, 156, 192, 0.6); }
+.rarity-tag.epic { background: rgba(165, 138, 192, 0.95); box-shadow: 0 0 14px rgba(165, 138, 192, 0.7); }
+.rarity-tag.legend {
+    background: linear-gradient(135deg, #e3b52e 0%, #c1901c 100%);
+    box-shadow: 0 2px 10px rgba(222, 172, 35, 0.5);
 }
 
 .fortune-details {
@@ -455,12 +485,11 @@ onMounted(async () => {
 }
 
 .restaurant-name {
-    font-size: 1.5rem;
-    font-weight: 800;
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    font-weight: 600;
     margin-bottom: 0.25rem;
-    background: linear-gradient(to right, #ffffff, #e2e8f0);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+    color: var(--text-main);
 }
 
 .restaurant-desc {
@@ -476,10 +505,10 @@ onMounted(async () => {
 
 .card-header-row {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid rgba(255,255,255,0.1);
-    padding-bottom: 0.5rem;
+    justify-content: flex-start;
+    align-items: baseline;
+    border-bottom: 1px solid rgba(50, 56, 42, 0.1);
+    padding-bottom: 0.9rem;
     width: 100%;
 }
 
@@ -490,28 +519,27 @@ onMounted(async () => {
 }
 
 .btn-icon-small {
-    background: rgba(255,255,255,0.1);
+    background: #eef4e2;
     border: none;
     cursor: pointer;
     font-size: 1.2rem;
     padding: 4px 8px;
     border-radius: 50%;
     transition: background 0.2s, transform 0.2s;
-    color: white;
+    color: var(--primary-strong);
 }
 
 .btn-icon-small:hover:not(:disabled) {
-    background: rgba(255,255,255,0.2);
+    background: rgba(111, 156, 70, 0.2);
     transform: rotate(30deg);
 }
 
 .dashboard-stats {
     display: flex;
     justify-content: center;
-    align-items: center;
+    align-items: flex-start;
     width: 100%;
-    flex: 1;
-    margin-top: 1rem;
+    margin-top: 1.25rem;
     gap: 1rem;
 }
 
@@ -525,20 +553,26 @@ onMounted(async () => {
 }
 
 .stat-value {
-    font-size: 2.5rem;
-    font-weight: 800;
+    font-family: var(--font-display);
+    font-size: 2.6rem;
+    font-weight: 700;
     line-height: 1;
-    color: white;
+    color: var(--text-main);
+}
+
+.stat-value small {
+    font-size: 1rem;
+    color: var(--text-muted);
+    margin-left: 0.2rem;
 }
 
 .stat-value.highlight {
-    background: linear-gradient(to right, #f472b6, #db2777); 
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+    color: var(--primary-color);
 }
 
 .stat-label {
-    font-size: 0.9rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.2em;
     color: var(--text-muted);
     width: 100%;
     text-align: center;
@@ -551,14 +585,14 @@ onMounted(async () => {
 .stat-divider {
     width: 1px;
     height: 40px;
-    background: rgba(255,255,255,0.1);
+    background: var(--line-color);
     flex-shrink: 0;
 }
 
 .quick-draw-settings {
     margin-top: 1.5rem;
     padding-top: 1rem;
-    border-top: 1px solid rgba(255,255,255,0.1);
+    border-top: 1px solid var(--line-color);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -574,11 +608,11 @@ onMounted(async () => {
 
 .group-select {
     flex: 1;
-    background: rgba(0,0,0,0.3);
-    border: 1px solid rgba(255,255,255,0.1);
+    background: #ffffff;
+    border: 1px solid var(--line-color);
     color: var(--text-main);
     padding: 0.4rem 0.8rem;
-    border-radius: 6px;
+    border-radius: 12px;
     font-size: 0.9rem;
     outline: none;
     cursor: pointer;
@@ -586,13 +620,13 @@ onMounted(async () => {
 }
 
 .group-select:hover {
-    background: rgba(0,0,0,0.4);
-    border-color: rgba(255,255,255,0.2);
+    background: #f7faf0;
+    border-color: var(--primary-color);
 }
 
 .group-select option {
-    background: #1e293b;
-    color: white;
+    background: #ffffff;
+    color: var(--text-main);
 }
 
 </style>
