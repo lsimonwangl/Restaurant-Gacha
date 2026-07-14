@@ -205,7 +205,6 @@ onMounted(async () => {
            </div>
         </div>
         <div v-else class="stat-content-centered empty-state">
-            <span class="empty-icon"></span>
             <p style="color: var(--text-muted); margin: 0.5rem 0 1.5rem;">尚未抽卡</p>
             <button @click="quickDraw" :disabled="drawing" class="btn-small">
                 {{ drawing ? '抽卡中...' : '快來抽一張' }}
@@ -343,8 +342,8 @@ onMounted(async () => {
 .stat-card h3 {
     font-family: var(--font-main);
     font-size: 0.85rem;
-    font-weight: 500;
-    letter-spacing: 0.3em;
+    font-weight: 700;
+    letter-spacing: 0.16em;
     color: var(--text-main);
     margin: 0;
     text-align: left;
@@ -373,15 +372,16 @@ onMounted(async () => {
     flex-direction: column;
     align-items: center;
     text-align: center;
-    margin-top: -1rem; /* Pull content UPWARDS drastically */
+    margin-top: 1.5rem;
 }
 
 .mini-gallery {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+    grid-template-columns: repeat(auto-fill, 64px);
+    justify-content: center;
     gap: 10px;
     width: 100%;
-    margin-top: 1rem; /* Fixed margin instead of auto */
+    margin-top: 1rem;
 }
 
 .mini-thumb {
@@ -426,12 +426,6 @@ onMounted(async () => {
   .stats-grid {
     grid-template-columns: 1fr;
   }
-}
-
-.empty-icon {
-    font-size: 4rem;
-    color: rgba(111, 156, 70, 0.35);
-    margin-bottom: 0.5rem;
 }
 
 /* Fortune Card Specifics */
@@ -543,10 +537,9 @@ onMounted(async () => {
 .dashboard-stats {
     display: flex;
     justify-content: center;
-    align-items: center;
+    align-items: flex-start;
     width: 100%;
-    flex: 1;
-    margin-top: 1rem;
+    margin-top: 2rem;
     gap: 1rem;
 }
 
