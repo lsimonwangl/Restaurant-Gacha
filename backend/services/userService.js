@@ -1,7 +1,7 @@
 const User = require('../models/userModel');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const { uploadToS3 } = require('../middleware/uploadMiddleware');
+const StorageService = require('./storageService');
 const UserStatsService = require('./userStatsService');
 
 class UserService {
@@ -80,7 +80,7 @@ class UserService {
         let avatar_url = currentUser.avatar_url;
 
         if (file) {
-            avatar_url = await uploadToS3(file, 'avatars');
+            avatar_url = await StorageService.uploadFile(file.buffer, file.originalname, file.mimetype, 'avatars');
         } else if (dicebear_url) {
             avatar_url = dicebear_url;
         }

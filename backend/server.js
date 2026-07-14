@@ -2,8 +2,6 @@ const express = require('express');
 const cors = require('cors');
 const morgan = require('morgan');
 const dotenv = require('dotenv');
-const db = require('./config/db');
-const { protect: authenticateToken } = require('./middleware/authMiddleware');
 
 dotenv.config();
 
@@ -34,21 +32,10 @@ app.get('/', (req, res) => {
     res.send('Restaurant Gacha API is running...');
 });
 
-// Test DB Connection
-app.get('/api/test-db', async (req, res) => {
-    try {
-        const [rows] = await db.query('SELECT 1 + 1 AS solution');
-        res.json({ message: 'Database connected successfully', result: rows[0].solution });
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({ message: 'Database connection failed', error: error.message });
-    }
-});
-
-// Global Error Handler
+// Global Error Handler：service 拋出的 { statusCode, message } 由此統一回應
 app.use((err, req, res, next) => {
-    console.error('Global Error Handler:', err);
-    res.status(500).json({ message: 'Server Error' });
+    if (!err.statusCode) console.error('Global Error Handler:', err);
+    res.status(err.statusCode || 500).json({ message: err.message || 'Server Error' });
 });
 
 if (require.main === module) {

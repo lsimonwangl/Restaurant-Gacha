@@ -1,4 +1,12 @@
 const db = require('../config/db');
+
+// 群組預覽圖子查詢，多個查詢共用
+const PREVIEW_IMAGES_SQL = `(
+    SELECT GROUP_CONCAT(d.image_url SEPARATOR ',')
+    FROM dish_groups dg
+    JOIN dishes d ON dg.dish_id = d.id
+    WHERE dg.group_id = g.id
+) as preview_images`;
 const { randomUUID } = require('crypto');
 const uuidv7 = randomUUID;
 
@@ -36,12 +44,7 @@ class Group {
             SELECT g.*, 
                    CASE WHEN g.user_id = ? THEN 1 ELSE 0 END as is_owner,
                    1 as is_saved,
-                   (
-                       SELECT GROUP_CONCAT(d.image_url SEPARATOR ',')
-                       FROM dish_groups dg
-                       JOIN dishes d ON dg.dish_id = d.id
-                       WHERE dg.group_id = g.id
-                   ) as preview_images
+                   ${PREVIEW_IMAGES_SQL}
             FROM \`groups\` g
             JOIN \`saved_groups\` sg ON g.id = sg.group_id
             WHERE sg.user_id = ? AND g.user_id != ?
@@ -56,12 +59,7 @@ class Group {
             SELECT g.*, 
                    1 as is_owner,
                    0 as is_saved,
-                   (
-                       SELECT GROUP_CONCAT(d.image_url SEPARATOR ',')
-                       FROM dish_groups dg
-                       JOIN dishes d ON dg.dish_id = d.id
-                       WHERE dg.group_id = g.id
-                   ) as preview_images
+                   ${PREVIEW_IMAGES_SQL}
             FROM \`groups\` g
             WHERE g.user_id = ? AND g.is_public = TRUE
             ORDER BY g.created_at DESC
@@ -76,12 +74,7 @@ class Group {
                    CASE WHEN g.user_id = ? THEN 1 ELSE 0 END as is_owner,
                    CASE WHEN sg.id IS NOT NULL THEN 1 ELSE 0 END as is_saved_by_me,
                    (SELECT COUNT(*) FROM saved_groups WHERE group_id = g.id) as save_count,
-                   (
-                       SELECT GROUP_CONCAT(d.image_url SEPARATOR ',')
-                       FROM dish_groups dg
-                       JOIN dishes d ON dg.dish_id = d.id
-                       WHERE dg.group_id = g.id
-                   ) as preview_images
+                   ${PREVIEW_IMAGES_SQL}
             FROM \`groups\` g
             JOIN \`users\` u ON g.user_id = u.id
             LEFT JOIN \`saved_groups\` sg ON g.id = sg.group_id AND sg.user_id = ?

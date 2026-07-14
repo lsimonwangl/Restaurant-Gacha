@@ -1,5 +1,4 @@
-const { S3Client } = require('@aws-sdk/client-s3');
-const { Upload } = require('@aws-sdk/lib-storage');
+const { S3Client, PutObjectCommand } = require('@aws-sdk/client-s3');
 const path = require('path');
 require('dotenv').config();
 
@@ -26,17 +25,13 @@ class StorageService {
         const uniqueFileName = `${Date.now()}-${Math.round(Math.random() * 1E9)}${ext}`;
         const key = `${folder}/${uniqueFileName}`;
 
-        const upload = new Upload({
-            client: s3,
-            params: {
-                Bucket: process.env.AWS_BUCKET_NAME,
-                Key: key,
-                Body: buffer,
-                ContentType: mimeType
-            }
-        });
-
-        await upload.done();
+        // ponytail: 小圖 buffer 用單發 PutObject 就夠，multipart 串流（lib-storage）是大檔才需要
+        await s3.send(new PutObjectCommand({
+            Bucket: process.env.AWS_BUCKET_NAME,
+            Key: key,
+            Body: buffer,
+            ContentType: mimeType
+        }));
 
         // Return Public URL
         return `https://${process.env.AWS_BUCKET_NAME}.s3.${process.env.AWS_REGION}.amazonaws.com/${key}`;

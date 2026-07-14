@@ -1,28 +1,38 @@
 const express = require('express');
 const router = express.Router();
-const { getDishes, getDishById, createDish, updateDish, deleteDish, importDishes, importOneDish } = require('../controllers/dishController');
-const { protect, admin } = require('../middleware/authMiddleware');
-
+const DishService = require('../services/dishService');
+const { protect } = require('../middleware/authMiddleware');
 const { upload } = require('../middleware/uploadMiddleware');
 const { validateRequest, dishValidationRules } = require('../middleware/validationMiddleware');
 
-// Now all users can create dishes, and GET returns own dishes.
-// We should protect GET as well to know "who" is asking.
-router.route('/').get(protect, getDishes).post(protect, upload.single('image'), dishValidationRules, validateRequest, createDish);
+router.get('/', protect, async (req, res) => {
+    res.json(await DishService.getAllDishes(req.user.id));
+});
 
-// Import routes must be before /:id to avoid collision if we used /:id for generic actions, 
-// though here /:id is at root level so /import is distinct if /import is a distinct path segment.
-// But /import/:dishId overlaps with /:id if not careful? No, /import is fixed.
-// Wait, router path is relative to /api/dishes.
-// /api/dishes/import
-// /api/dishes/import/:dishId
-// /api/dishes/:id
-// Express matches sequentially. /import will match /:id if /:id is defined first?
-// Yes, "import" matches ":id" param. So we MUST define import FIRST.
+router.post('/', protect, upload.single('image'), dishValidationRules, validateRequest, async (req, res) => {
+    res.status(201).json(await DishService.createDish(req.user.id, req.body, req.file));
+});
 
-router.post('/import', protect, importDishes);
-router.post('/import/:dishId', protect, importOneDish);
+// /import 必須排在 /:id 之前，否則 "import" 會被當成 :id 參數
+router.post('/import', protect, async (req, res) => {
+    if (!req.body.groupId) return res.status(400).json({ message: 'Group ID is required' });
+    res.status(201).json(await DishService.importDishesFromGroup(req.user.id, req.body.groupId));
+});
 
-router.route('/:id').get(protect, getDishById).put(protect, upload.single('image'), dishValidationRules, validateRequest, updateDish).delete(protect, deleteDish);
+router.post('/import/:dishId', protect, async (req, res) => {
+    res.status(201).json(await DishService.importDish(req.user.id, req.params.dishId));
+});
+
+router.get('/:id', protect, async (req, res) => {
+    res.json(await DishService.getDishById(req.params.id));
+});
+
+router.put('/:id', protect, upload.single('image'), dishValidationRules, validateRequest, async (req, res) => {
+    res.json(await DishService.updateDish(req.params.id, req.user.id, req.body, req.file));
+});
+
+router.delete('/:id', protect, async (req, res) => {
+    res.json(await DishService.deleteDish(req.params.id, req.user.id));
+});
 
 module.exports = router;

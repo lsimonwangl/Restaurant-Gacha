@@ -28,10 +28,10 @@ class DishService {
         if (!file && image_url && image_url.includes('google')) {
             try {
                 console.log('Downloading Google Image:', image_url.substring(0, 50) + '...');
-                const axios = require('axios');
-                const response = await axios.get(image_url, { responseType: 'arraybuffer' });
-                const buffer = Buffer.from(response.data, 'binary');
-                const contentType = response.headers['content-type'] || 'image/jpeg';
+                const response = await fetch(image_url);
+                if (!response.ok) throw new Error(`Image download failed: ${response.status}`);
+                const buffer = Buffer.from(await response.arrayBuffer());
+                const contentType = response.headers.get('content-type') || 'image/jpeg';
 
                 // Use StorageService directly - no mocking needed!
                 image_url = await StorageService.uploadFile(buffer, 'google_import.jpg', contentType);
