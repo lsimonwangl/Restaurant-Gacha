@@ -4,7 +4,7 @@ import { NConfigProvider, NMessageProvider, NDialogProvider } from 'naive-ui'
 import { themeOverrides } from './theme'
 import { useAuthStore } from './stores/auth'
 import { computed, onMounted, ref } from 'vue'
-import axios from 'axios'
+import axios from './axios'
 
 const dailyVisits = ref(0)
 const isVisitExpanded = ref(false)
@@ -21,7 +21,7 @@ onMounted(() => {
     authStore.fetchUser()
   }
   // Record visit and get count
-  axios.post('/api/stats/visit')
+  axios.post('/stats/visit')
     .then(res => {
       if(res.data.success) dailyVisits.value = res.data.count
     })
