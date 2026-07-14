@@ -69,8 +69,8 @@ const handleExpand = (event) => {
 <style scoped>
 .dish-card {
   background: var(--card-bg);
-  border-radius: 12px;
-  border: 1px solid rgba(255,255,255,0.05); /* Subtle border */
+  border-radius: 24px;
+  border: 1px solid rgba(50, 56, 42, 0.04); /* Subtle border */
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -94,26 +94,26 @@ const handleExpand = (event) => {
 
 /* Base Shadow */
 .dish-card.floating-active {
-    box-shadow: 0 25px 50px -12px rgba(0,0,0,0.8);
+    box-shadow: 0 25px 50px -12px rgba(60, 80, 30, 0.3);
 }
 
 /* Rarity Neon Glows for Floating State */
 .dish-card.floating-active.common {
-    box-shadow: 0 0 20px rgba(163, 155, 141, 0.4), 0 25px 50px -12px rgba(0,0,0,0.8);
+    box-shadow: 0 0 20px rgba(163, 155, 141, 0.4), 0 25px 50px -12px rgba(60, 80, 30, 0.3);
     border-color: var(--text-muted);
 }
 .dish-card.floating-active.rare {
-    box-shadow: 0 0 25px rgba(122, 156, 192, 0.5), 0 25px 50px -12px rgba(0,0,0,0.8);
+    box-shadow: 0 0 25px rgba(122, 156, 192, 0.5), 0 25px 50px -12px rgba(60, 80, 30, 0.3);
     border-color: #7a9cc0;
 }
 .dish-card.floating-active.epic {
-    box-shadow: 0 0 30px rgba(165, 138, 192, 0.6), 0 25px 50px -12px rgba(0,0,0,0.8);
+    box-shadow: 0 0 30px rgba(165, 138, 192, 0.6), 0 25px 50px -12px rgba(60, 80, 30, 0.3);
     border-color: #a58ac0;
 }
 .dish-card.floating-active.legend {
-    box-shadow: 0 0 40px rgba(201, 165, 92, 0.8), 0 25px 50px -12px rgba(0,0,0,0.8);
-    border-color: #dbb96f;
-    background: linear-gradient(135deg, rgba(32, 28, 22, 1) 0%, rgba(32, 28, 22, 0.9) 100%);
+    box-shadow: 0 0 40px rgba(222, 172, 35, 0.6), 0 25px 50px -12px rgba(60, 80, 30, 0.3);
+    border-color: #deac23;
+    background: linear-gradient(135deg, #fbfcf6 0%, #eef4e2 100%);
 }
 
 @keyframes popIn {
@@ -124,15 +124,15 @@ const handleExpand = (event) => {
 
 .dish-card:not(.floating-active):hover {
     transform: translateY(-8px);
-    box-shadow: 0 12px 24px -4px rgba(0,0,0,0.4);
-    border-color: rgba(255,255,255,0.2);
+    box-shadow: 0 12px 24px -4px rgba(60, 80, 30, 0.25);
+    border-color: rgba(50, 56, 42, 0.12);
 }
 
 /* Rarity Borders/Glows on Hover */
 .dish-card.common:hover { border-color: #8a8377; }
 .dish-card.rare:hover { box-shadow: 0 12px 24px -4px rgba(122, 156, 192, 0.3); border-color: #7a9cc0; }
 .dish-card.epic:hover { box-shadow: 0 12px 24px -4px rgba(165, 138, 192, 0.4); border-color: #a58ac0; }
-.dish-card.legend:hover { box-shadow: 0 12px 24px -4px rgba(201, 165, 92, 0.5); border-color: #c9a55c; }
+.dish-card.legend:hover { box-shadow: 0 12px 24px -4px rgba(222, 172, 35, 0.5); border-color: #deac23; }
 
 
 .card-img {
@@ -148,7 +148,7 @@ const handleExpand = (event) => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(50, 56, 42, 0.04);
   font-size: 3rem;
   color: var(--text-muted);
 }
@@ -162,13 +162,13 @@ const handleExpand = (event) => {
   flex: 1;
   display: flex;
   flex-direction: column;
-  background: linear-gradient(180deg, rgba(32, 28, 22, 0) 0%, rgba(18, 16, 13, 0.4) 100%);
+  background: linear-gradient(180deg, rgba(50, 56, 42, 0) 0%, rgba(50, 56, 42, 0.04) 100%);
 }
 
 .card-body h3 {
     margin-bottom: 0.4rem;
     padding-bottom: 0.2rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    border-bottom: 1px solid rgba(50, 56, 42, 0.08);
     font-size: 1.2rem;
     white-space: nowrap;
     overflow: hidden;
@@ -204,7 +204,7 @@ const handleExpand = (event) => {
 
 .dish-card.rare .badge { color: #7a9cc0; background: rgba(122, 156, 192, 0.1); }
 .dish-card.epic .badge { color: #a58ac0; background: rgba(165, 138, 192, 0.1); }
-.dish-card.legend .badge { color: #dbb96f; background: rgba(201, 165, 92, 0.15); }
+.dish-card.legend .badge { color: #a87d16; background: rgba(222, 172, 35, 0.15); }
 
 /* Card Footer & Actions */
 .card-footer {
@@ -218,28 +218,28 @@ const handleExpand = (event) => {
     gap: 0.5rem;
     margin-top: 0.5rem;
     padding-top: 0.8rem;
-    border-top: 1px solid rgba(255,255,255,0.1);
+    border-top: 1px solid rgba(50, 56, 42, 0.08);
 }
 
 .btn-small {
   padding: 0.4rem 0.8rem;
   font-size: 0.85rem;
   background: transparent;
-  border: 1px solid rgba(255,255,255,0.2);
+  border: 1px solid rgba(50, 56, 42, 0.12);
   color: var(--text-muted);
   cursor: pointer;
-  border-radius: 6px;
+  border-radius: 999px;
   transition: all 0.2s;
 }
 .btn-small:hover {
-  background: rgba(255,255,255,0.1);
+  background: rgba(50, 56, 42, 0.08);
   color: var(--text-main);
-  border-color: rgba(255,255,255,0.4);
+  border-color: rgba(50, 56, 42, 0.2);
 }
 
 .btn-danger:hover {
-    background: rgba(239, 68, 68, 0.1);
-    border-color: #ef4444;
+    background: rgba(201, 105, 92, 0.1);
+    border-color: #c9695c;
     color: var(--text-muted);
 }
 
@@ -254,7 +254,7 @@ const handleExpand = (event) => {
 .dish-card.common .card-image-wrapper { border-top-color: #8a8377; }
 .dish-card.rare .card-image-wrapper { border-top-color: #7a9cc0; }
 .dish-card.epic .card-image-wrapper { border-top-color: #a58ac0; }
-.dish-card.legend .card-image-wrapper { border-top-color: #c9a55c; }
+.dish-card.legend .card-image-wrapper { border-top-color: #deac23; }
 
 .badge-overlay {
   position: absolute;
@@ -265,7 +265,7 @@ const handleExpand = (event) => {
   font-size: 0.75rem;
   font-weight: bold;
   backdrop-filter: blur(4px);
-  box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+  box-shadow: 0 2px 4px rgba(60, 80, 30, 0.3);
   z-index: 10;
   color: white;
   pointer-events: none; /* Let clicks pass through to image if needed */
@@ -282,9 +282,9 @@ const handleExpand = (event) => {
 .mini-group-tag {
     font-size: 0.75rem;
     padding: 2px 8px;
-    border-radius: 4px;
-    background: rgba(255,255,255,0.05);
-    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 999px;
+    background: rgba(50, 56, 42, 0.04);
+    border: 1px solid rgba(50, 56, 42, 0.08);
     color: var(--text-muted);
 }
 
@@ -299,9 +299,9 @@ const handleExpand = (event) => {
 }
 
 .mini-group-tag.clickable:hover {
-    background: rgba(239, 68, 68, 0.1);
-    border-color: rgba(239, 68, 68, 0.4);
-    color: #ef4444;
+    background: rgba(201, 105, 92, 0.1);
+    border-color: rgba(201, 105, 92, 0.4);
+    color: #c9695c;
 }
 
 .remove-x {

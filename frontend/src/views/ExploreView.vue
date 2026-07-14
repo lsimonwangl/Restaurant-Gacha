@@ -226,8 +226,8 @@ onMounted(() => {
 }
 
 .group-card {
-    background: rgba(255,255,255,0.05);
-    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(50, 56, 42, 0.04);
+    border: 1px solid var(--line-color);
     border-radius: 12px;
     padding: 1.25rem;
     display: flex;
@@ -256,8 +256,8 @@ onMounted(() => {
 }
 
 .group-card.my-group {
-    border-color: rgba(99, 102, 241, 0.5);
-    background: rgba(99, 102, 241, 0.05);
+    border-color: rgba(111, 156, 70, 0.6);
+    background: rgba(111, 156, 70, 0.07);
 }
 
 .group-card:hover {
@@ -293,14 +293,14 @@ onMounted(() => {
     height: 24px;
     border-radius: 50%;
     object-fit: cover;
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    border: 1px solid var(--line-color);
 }
 
 .owner-avatar-placeholder {
     width: 24px;
     height: 24px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(50, 56, 42, 0.06);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -336,7 +336,7 @@ onMounted(() => {
     border-radius: 6px;
     overflow: hidden;
     position: relative;
-    background: rgba(0,0,0,0.2);
+    background: #eef4e2;
 }
 
 .preview-img {
@@ -376,11 +376,11 @@ onMounted(() => {
 
 .btn-saved {
     background: transparent;
-    border-color: #ef4444;
-    color: #ef4444;
+    border-color: #c9695c;
+    color: #c9695c;
 }
 .btn-saved:hover {
-    background: rgba(239, 68, 68, 0.1);
+    background: rgba(201, 105, 92, 0.1);
 }
 
 /* Tabs */
@@ -388,7 +388,7 @@ onMounted(() => {
     display: flex;
     gap: 1rem;
     margin-bottom: 2rem;
-    border-bottom: 1px solid rgba(255,255,255,0.1);
+    border-bottom: 1px solid var(--line-color);
 }
 
 .tab-btn {

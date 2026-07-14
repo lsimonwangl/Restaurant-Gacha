@@ -106,7 +106,7 @@ const draw = async () => {
   max-width: 500px;
   padding: 3rem 2rem;
   text-align: center;
-  background: linear-gradient(135deg, rgba(32, 28, 22, 0.9), rgba(15,23,42,0.95));
+  background: var(--card-soft);
 }
 
 .draw-btn {
@@ -116,20 +116,20 @@ const draw = async () => {
   padding: 1rem;
   letter-spacing: 2px;
   text-transform: uppercase;
-  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); /* Gold/Orange for Gacha */
-  box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
+  background: var(--primary-gradient);
+  box-shadow: 0 8px 18px -6px rgba(95, 138, 63, 0.55);
 }
 .draw-btn:hover {
-    box-shadow: 0 6px 20px rgba(245, 158, 11, 0.6);
+    box-shadow: 0 10px 24px -6px rgba(95, 138, 63, 0.65);
     transform: translateY(-2px);
 }
 
 .error-msg {
   color: var(--error-color);
   margin-top: 1rem;
-  background: rgba(239, 68, 68, 0.1);
+  background: rgba(201, 105, 92, 0.1);
   padding: 0.5rem;
-  border-radius: 6px;
+  border-radius: 12px;
 }
 
 /* Card Animation */
@@ -161,28 +161,28 @@ const draw = async () => {
   height: 100%;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden; /* Safari/Mobile fix */
-  border-radius: 20px;
+  border-radius: 24px;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 20px 50px rgba(0,0,0,0.5);
-  border: 1px solid rgba(255,255,255,0.1);
+  box-shadow: 0 20px 50px rgba(60, 80, 30, 0.35);
+  border: 1px solid var(--line-color);
   overflow: hidden;
 }
 
 .card-front {
-  background: linear-gradient(135deg, #201c16, #14120f);
+  background: linear-gradient(135deg, #fbfcf6, #eef4e2);
   font-size: 6rem;
-  color: rgba(255,255,255,0.1);
+  color: rgba(111, 156, 70, 0.3);
   transform: rotateY(0deg); /* Explicit transform helps browser know it's 3D */
   
   /* Pattern */
-  background-image: radial-gradient(rgba(255,255,255,0.1) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(111, 156, 70, 0.18) 1px, transparent 1px);
   background-size: 20px 20px;
 }
 
 .card-back {
-  background: #1e1b16;
+  background: #fbfcf6;
   transform: rotateY(180deg);
   border: 2px solid transparent;
   flex-direction: column;
@@ -199,7 +199,7 @@ const draw = async () => {
 .card-back.legend {
     border: 4px solid transparent; /* Required for border-box background origin */
     background: 
-        padding-box linear-gradient(#201c16, #14120f), /* Inner card background */
+        padding-box linear-gradient(#fffef8, #faf3da), /* Inner card background */
         border-box linear-gradient(135deg, #FFD700 0%, #FDB931 25%, #DEAC23 50%, #B46B00 75%, #FFD700 100%); /* Gold Gradient Border */
     
     box-shadow: 
@@ -237,7 +237,7 @@ const draw = async () => {
     content: '';
     position: absolute;
     inset: 0;
-    background-image: radial-gradient(white 1px, transparent 1px);
+    background-image: radial-gradient(rgba(222, 172, 35, 0.9) 1px, transparent 1px);
     background-size: 30px 30px;
     opacity: 0.3;
     animation: floating-particles 4s linear infinite;
@@ -275,9 +275,9 @@ const draw = async () => {
   width: 100%;
   aspect-ratio: 4 / 3;
   object-fit: cover;
-  border-radius: 12px;
+  border-radius: 16px;
   margin-bottom: 1.5rem;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  box-shadow: 0 4px 12px rgba(60, 80, 30, 0.3);
 }
 
 .card-content {
@@ -289,7 +289,7 @@ const draw = async () => {
 .card-content h3 {
     font-size: 1.8rem;
     margin-bottom: 0.5rem;
-    background: linear-gradient(to right, #fff, #cbd5e1);
+    background: linear-gradient(to right, #32382a, #5f8a3f);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
 }
@@ -302,16 +302,16 @@ const draw = async () => {
     font-size: 0.9rem;
     font-weight: bold;
     text-transform: uppercase;
-    background: rgba(255,255,255,0.1);
+    background: rgba(50, 56, 42, 0.08);
     letter-spacing: 1px;
 }
 
 .remaining-count {
-    background: rgba(0,0,0,0.3);
+    background: #eef4e2;
     padding: 0.5rem 1rem;
     border-radius: 30px;
     font-size: 0.9rem;
     color: var(--text-muted);
-    border: 1px solid rgba(255,255,255,0.05);
+    border: 1px solid var(--line-color);
 }
 </style>

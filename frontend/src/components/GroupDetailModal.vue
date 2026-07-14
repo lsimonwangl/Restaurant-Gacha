@@ -187,14 +187,14 @@ watch(() => props.modelValue, (newVal) => {
     height: 24px;
     border-radius: 50%;
     object-fit: cover;
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    border: 1px solid var(--line-color);
 }
 
 .owner-avatar-placeholder {
     width: 24px;
     height: 24px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.1);
+    background: #eef4e2;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -204,9 +204,9 @@ watch(() => props.modelValue, (newVal) => {
 .badge-owner {
     font-size: 0.7rem;
     background: var(--primary-color);
-    color: #1b1608;
+    color: #ffffff;
     padding: 2px 6px;
-    border-radius: 2px;
+    border-radius: 999px;
 }
 
 .group-owner {
@@ -231,7 +231,7 @@ watch(() => props.modelValue, (newVal) => {
   padding: 0.4rem 0.8rem;
   font-size: 0.85rem;
   background: transparent;
-  border: 1px solid rgba(255,255,255,0.2);
+  border: 1px solid var(--line-color);
   color: var(--text-muted);
   cursor: pointer;
   border-radius: 6px;
@@ -241,16 +241,16 @@ watch(() => props.modelValue, (newVal) => {
   justify-content: center;
 }
 .btn-small:hover {
-  background: rgba(255,255,255,0.1);
+  background: rgba(50, 56, 42, 0.06);
   color: var(--text-main);
-  border-color: rgba(255,255,255,0.4);
+  border-color: rgba(50, 56, 42, 0.2);
 }
 
 .click-outside-overlay {
     position: fixed;
     inset: 0;
     z-index: 50;
-    background: rgba(0,0,0,0.6); 
+    background: rgba(50, 56, 42, 0.45); 
     backdrop-filter: blur(2px);
     border-radius: 0; /* Full screen, no radius needed */
     cursor: default;

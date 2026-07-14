@@ -1,38 +1,44 @@
-@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
 
 /*
- * 隨食抽 — Ink & Gold 編輯風設計系統
- * 深墨底、暖紙色文字、古金強調、襯線標題
+ * 隨食抽 — 抹茶白玉 Matcha & Shiratama 日系圓潤設計系統
+ * 奶白底、抹茶綠強調、大圓角軟卡片、藥丸按鈕、圓體字
  */
 :root {
-  --bg-color: #14120f;
-  --bg-gradient: radial-gradient(ellipse at 20% -10%, #201c16 0%, #14120f 60%);
+  --bg-color: #f2f5ea;
+  --bg-gradient: radial-gradient(120% 90% at 90% -10%, #e7f0d8 0%, transparent 55%);
 
-  --text-main: #ece7dd;
-  --text-muted: #a39b8d;
+  --text-main: #32382a;
+  --text-muted: #8a917c;
 
-  --primary-color: #c9a55c;
-  --primary-strong: #dbb96f;
-  --primary-gradient: linear-gradient(135deg, #c9a55c 0%, #a9853f 100%);
-  --primary-glow: rgba(201, 165, 92, 0.25);
-  --on-primary: #1b1608;
+  --primary-color: #6f9c46;
+  --primary-strong: #5f8a3f;
+  --primary-gradient: linear-gradient(135deg, #6f9c46 0%, #5f8a3f 100%);
+  --primary-glow: rgba(95, 138, 63, 0.3);
+  --on-primary: #ffffff;
 
-  --secondary-color: #6f695e;
+  --secondary-color: #b8c1a6;
 
-  --success-color: #8fae7e;
-  --error-color: #c96b5c;
+  --success-color: #6f9c46;
+  --error-color: #c9695c;
   --warning-color: #d0a94e;
 
-  --card-bg: rgba(30, 27, 22, 0.85);
-  --glass-border: 1px solid rgba(236, 231, 221, 0.1);
-  --glass-highlight: rgba(236, 231, 221, 0.05);
+  --line-color: #e2e8d4;
+  --card-bg: #fbfcf6;
+  --card-soft: linear-gradient(160deg, #fbfcf6, #eef4e2);
+  --glass-border: 1px solid #e2e8d4;
+  --glass-highlight: rgba(50, 56, 42, 0.04);
 
-  --font-main: 'Noto Sans TC', 'Inter', system-ui, -apple-system, sans-serif;
-  --font-display: 'Cormorant Garamond', 'Noto Serif TC', serif;
+  --font-main: 'Zen Maru Gothic', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+  --font-display: 'Zen Maru Gothic', 'Noto Sans TC', system-ui, sans-serif;
 
-  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.25);
-  --shadow-md: 0 8px 20px rgba(0, 0, 0, 0.3);
-  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.35);
+  --radius: 24px;
+  --radius-sm: 14px;
+  --radius-pill: 999px;
+
+  --shadow-sm: 0 4px 12px -8px rgba(60, 80, 30, 0.4);
+  --shadow-md: 0 12px 26px -20px rgba(60, 80, 30, 0.6);
+  --shadow-lg: 0 20px 44px -24px rgba(60, 80, 30, 0.55);
 }
 
 *,
@@ -53,19 +59,8 @@ body {
   line-height: 1.7;
 }
 
-/* 細微膠片噪點，增加質感 */
-body::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  pointer-events: none;
-  opacity: 0.05;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
-}
-
 ::selection {
-  background: rgba(201, 165, 92, 0.35);
+  background: rgba(111, 156, 70, 0.25);
   color: var(--text-main);
 }
 
@@ -75,58 +70,47 @@ body::after {
   flex-direction: column;
 }
 
-/* 面板：低調霧面、髮絲邊框 */
+/* 軟卡片：奶白底、大圓角、抹茶淡影 */
 .glass-panel {
   background: var(--card-bg);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   border: var(--glass-border);
-  border-radius: 4px;
+  border-radius: var(--radius);
   box-shadow: var(--shadow-md);
   position: relative;
   overflow: hidden;
-}
-
-/* 頂部金色髮絲線 */
-.glass-panel::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(201, 165, 92, 0.45), transparent);
 }
 
 .btn-primary {
   background: var(--primary-gradient);
   color: var(--on-primary);
   padding: 0.75rem 1.75rem;
-  border-radius: 2px;
+  border-radius: var(--radius-pill);
   border: none;
   font-weight: 700;
   font-family: var(--font-main);
   letter-spacing: 0.08em;
   cursor: pointer;
-  transition: filter 0.2s, box-shadow 0.2s;
-  box-shadow: 0 2px 10px var(--primary-glow);
+  transition: filter 0.2s, box-shadow 0.2s, transform 0.2s;
+  box-shadow: 0 8px 18px -6px var(--primary-glow);
 }
 
 .btn-primary:hover {
-  filter: brightness(1.1);
-  box-shadow: 0 4px 16px var(--primary-glow);
+  filter: brightness(1.06);
+  box-shadow: 0 10px 22px -6px var(--primary-glow);
+  transform: translateY(-1px);
 }
 
 .btn-primary:active {
   filter: brightness(0.95);
+  transform: translateY(0);
 }
 
 .btn-secondary {
-  background: transparent;
+  background: var(--card-bg);
   color: var(--text-main);
   padding: 0.75rem 1.75rem;
-  border-radius: 2px;
-  border: 1px solid rgba(236, 231, 221, 0.25);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-color);
   font-weight: 500;
   letter-spacing: 0.06em;
   cursor: pointer;
@@ -135,16 +119,16 @@ body::after {
 }
 
 .btn-secondary:hover {
-  background: rgba(236, 231, 221, 0.06);
+  background: #eef4e2;
   border-color: var(--primary-color);
 }
 
 .btn-small {
-  background: transparent;
+  background: var(--card-bg);
   color: var(--text-main);
   padding: 0.45rem 1.1rem;
-  border-radius: 2px;
-  border: 1px solid rgba(236, 231, 221, 0.25);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-color);
   font-family: var(--font-main);
   font-size: 0.85rem;
   letter-spacing: 0.06em;
@@ -157,14 +141,14 @@ body::after {
   color: var(--primary-strong);
 }
 
-/* 編輯式小標：全大寫、寬字距、金色 */
+/* 小標：全大寫、寬字距、抹茶綠 */
 .kicker {
   display: flex;
   align-items: center;
   gap: 0.75rem;
   font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.35em;
+  font-weight: 700;
+  letter-spacing: 0.3em;
   text-transform: uppercase;
   color: var(--primary-color);
 }
@@ -172,16 +156,17 @@ body::after {
 .kicker::before {
   content: '';
   width: 2.5rem;
-  height: 1px;
+  height: 3px;
+  border-radius: 999px;
   background: var(--primary-color);
 }
 
 .input-field {
-  background: rgba(12, 10, 8, 0.6);
-  border: 1px solid rgba(236, 231, 221, 0.15);
+  background: #ffffff;
+  border: 1px solid var(--line-color);
   color: var(--text-main);
   padding: 0.8rem 1rem;
-  border-radius: 2px;
+  border-radius: var(--radius-sm);
   width: 100%;
   box-sizing: border-box;
   margin-bottom: 1rem;
@@ -193,7 +178,7 @@ body::after {
 .input-field:focus {
   outline: none;
   border-color: var(--primary-color);
-  box-shadow: 0 0 0 3px var(--primary-glow);
+  box-shadow: 0 0 0 3px rgba(111, 156, 70, 0.18);
 }
 
 h1,
@@ -201,8 +186,8 @@ h2,
 h3 {
   margin: 0 0 1rem 0;
   font-family: var(--font-display);
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  font-weight: 700;
+  letter-spacing: 0.03em;
   line-height: 1.3;
 }
 

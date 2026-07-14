@@ -292,7 +292,7 @@ onMounted(async () => {
     width: 120px;
     height: 120px;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(201, 165, 92, 0.35), transparent 70%);
+    background: radial-gradient(circle, rgba(111, 156, 70, 0.35), transparent 70%);
     opacity: 0.15;
     animation: float 20s infinite linear;
 }
@@ -337,7 +337,7 @@ onMounted(async () => {
 /* ... existing hover ... */
 .stat-card:hover {
     transform: translateY(-5px);
-    box-shadow: 0 10px 25px rgba(0,0,0,0.5); /* Enhanced shadow for depth */
+    box-shadow: var(--shadow-lg);
 }
 
 .stat-card h3 {
@@ -387,21 +387,21 @@ onMounted(async () => {
 .mini-thumb {
     width: 100%;
     aspect-ratio: 1; /* Square for consistency */
-    border-radius: 8px;
+    border-radius: 12px;
     overflow: hidden;
-    background: rgba(0,0,0,0.2);
+    background: #eef4e2;
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 1.2rem;
-    border: 1px solid rgba(255,255,255,0.05);
+    border: 1px solid var(--line-color);
     transition: transform 0.2s;
 }
 
 .mini-thumb:hover {
     transform: scale(1.1);
     z-index: 10;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    box-shadow: 0 4px 12px rgba(60, 80, 30, 0.3);
 }
 
 .mini-thumb img {
@@ -411,7 +411,7 @@ onMounted(async () => {
 }
 
 .mini-thumb.more {
-    background: rgba(255,255,255,0.1);
+    background: rgba(50, 56, 42, 0.06);
     color: var(--text-muted);
     font-size: 0.9rem;
     font-weight: 600;
@@ -430,7 +430,7 @@ onMounted(async () => {
 
 .empty-icon {
     font-size: 4rem;
-    color: rgba(255,255,255,0.1);
+    color: rgba(111, 156, 70, 0.35);
     margin-bottom: 0.5rem;
 }
 
@@ -449,7 +449,7 @@ onMounted(async () => {
     border-radius: 12px;
     overflow: hidden;
     margin-bottom: 1rem;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    box-shadow: 0 8px 20px -8px rgba(60, 80, 30, 0.35);
 }
 
 .fortune-img {
@@ -468,22 +468,22 @@ onMounted(async () => {
     top: 10px;
     right: 10px;
     padding: 4px 14px;
-    border-radius: 2px;
+    border-radius: 999px;
     font-size: 0.72rem;
     font-weight: 600;
     letter-spacing: 0.2em;
-    color: #14120f;
+    color: #ffffff;
     text-transform: uppercase;
     backdrop-filter: blur(4px);
-    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    box-shadow: 0 2px 8px rgba(60, 80, 30, 0.3);
 }
 
 .rarity-tag.common { background: rgba(163, 155, 141, 0.95); }
 .rarity-tag.rare { background: rgba(122, 156, 192, 0.95); }
 .rarity-tag.epic { background: rgba(165, 138, 192, 0.95); }
 .rarity-tag.legend {
-    background: linear-gradient(135deg, #dbb96f 0%, #a9853f 100%);
-    box-shadow: 0 2px 10px rgba(201, 165, 92, 0.4);
+    background: linear-gradient(135deg, #e3b52e 0%, #c1901c 100%);
+    box-shadow: 0 2px 10px rgba(222, 172, 35, 0.5);
 }
 
 .fortune-details {
@@ -513,7 +513,7 @@ onMounted(async () => {
     display: flex;
     justify-content: flex-start;
     align-items: baseline;
-    border-bottom: 1px solid rgba(236, 231, 221, 0.1);
+    border-bottom: 1px solid rgba(50, 56, 42, 0.1);
     padding-bottom: 0.9rem;
     width: 100%;
 }
@@ -525,18 +525,18 @@ onMounted(async () => {
 }
 
 .btn-icon-small {
-    background: rgba(255,255,255,0.1);
+    background: #eef4e2;
     border: none;
     cursor: pointer;
     font-size: 1.2rem;
     padding: 4px 8px;
     border-radius: 50%;
     transition: background 0.2s, transform 0.2s;
-    color: white;
+    color: var(--primary-strong);
 }
 
 .btn-icon-small:hover:not(:disabled) {
-    background: rgba(255,255,255,0.2);
+    background: rgba(111, 156, 70, 0.2);
     transform: rotate(30deg);
 }
 
@@ -592,14 +592,14 @@ onMounted(async () => {
 .stat-divider {
     width: 1px;
     height: 40px;
-    background: rgba(255,255,255,0.1);
+    background: var(--line-color);
     flex-shrink: 0;
 }
 
 .quick-draw-settings {
     margin-top: 1.5rem;
     padding-top: 1rem;
-    border-top: 1px solid rgba(255,255,255,0.1);
+    border-top: 1px solid var(--line-color);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -615,11 +615,11 @@ onMounted(async () => {
 
 .group-select {
     flex: 1;
-    background: rgba(0,0,0,0.3);
-    border: 1px solid rgba(255,255,255,0.1);
+    background: #ffffff;
+    border: 1px solid var(--line-color);
     color: var(--text-main);
     padding: 0.4rem 0.8rem;
-    border-radius: 6px;
+    border-radius: 12px;
     font-size: 0.9rem;
     outline: none;
     cursor: pointer;
@@ -627,12 +627,12 @@ onMounted(async () => {
 }
 
 .group-select:hover {
-    background: rgba(0,0,0,0.4);
-    border-color: rgba(255,255,255,0.2);
+    background: #f7faf0;
+    border-color: var(--primary-color);
 }
 
 .group-select option {
-    background: #1e1b16;
+    background: #ffffff;
     color: var(--text-main);
 }
 

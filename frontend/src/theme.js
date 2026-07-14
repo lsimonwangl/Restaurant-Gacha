@@ -1,37 +1,41 @@
-// Naive UI 主題：對齊 style.css 的墨黑古金設計 token
+// Naive UI 主題：對齊 style.css 的抹茶白玉設計 token（淺色）
 export const themeOverrides = {
     common: {
-        fontFamily: "'Noto Sans TC', 'Inter', system-ui, sans-serif",
-        primaryColor: '#c9a55c',
-        primaryColorHover: '#dbb96f',
-        primaryColorPressed: '#a9853f',
-        primaryColorSuppl: '#dbb96f',
-        bodyColor: '#14120f',
-        cardColor: '#1e1b16',
-        modalColor: '#1e1b16',
-        popoverColor: '#26221c',
-        inputColor: 'rgba(12, 10, 8, 0.6)',
-        textColorBase: '#ece7dd',
-        textColor1: '#ece7dd',
-        textColor2: '#ece7dd',
-        textColor3: '#a39b8d',
-        borderColor: 'rgba(236, 231, 221, 0.15)',
-        dividerColor: 'rgba(236, 231, 221, 0.1)',
-        borderRadius: '2px',
-        borderRadiusSmall: '2px',
-        successColor: '#8fae7e',
-        errorColor: '#c96b5c',
+        fontFamily: "'Zen Maru Gothic', 'Noto Sans TC', system-ui, sans-serif",
+        primaryColor: '#6f9c46',
+        primaryColorHover: '#7ba951',
+        primaryColorPressed: '#5f8a3f',
+        primaryColorSuppl: '#5f8a3f',
+        bodyColor: '#f2f5ea',
+        cardColor: '#fbfcf6',
+        modalColor: '#fbfcf6',
+        popoverColor: '#ffffff',
+        inputColor: '#ffffff',
+        textColorBase: '#32382a',
+        textColor1: '#32382a',
+        textColor2: '#32382a',
+        textColor3: '#8a917c',
+        borderColor: '#e2e8d4',
+        dividerColor: '#e2e8d4',
+        borderRadius: '14px',
+        borderRadiusSmall: '10px',
+        successColor: '#6f9c46',
+        errorColor: '#c9695c',
         warningColor: '#d0a94e',
-        infoColor: '#7a9cc0'
+        infoColor: '#6f8a94'
     },
     Button: {
-        textColorPrimary: '#1b1608',
-        textColorHoverPrimary: '#1b1608',
-        textColorPressedPrimary: '#1b1608',
-        textColorFocusPrimary: '#1b1608',
-        fontWeight: '600'
+        textColorPrimary: '#ffffff',
+        textColorHoverPrimary: '#ffffff',
+        textColorPressedPrimary: '#ffffff',
+        textColorFocusPrimary: '#ffffff',
+        fontWeight: '700',
+        borderRadiusMedium: '999px',
+        borderRadiusSmall: '999px',
+        borderRadiusLarge: '999px'
     },
     Card: {
-        borderColor: 'rgba(236, 231, 221, 0.1)'
+        borderColor: '#e2e8d4',
+        borderRadius: '24px'
     }
 }

@@ -1,6 +1,6 @@
 <script setup>
 import { RouterLink, RouterView } from 'vue-router'
-import { NConfigProvider, NMessageProvider, NDialogProvider, darkTheme } from 'naive-ui'
+import { NConfigProvider, NMessageProvider, NDialogProvider } from 'naive-ui'
 import { themeOverrides } from './theme'
 import { useAuthStore } from './stores/auth'
 import { computed, onMounted, ref } from 'vue'
@@ -41,7 +41,7 @@ const isFullWidthPage = computed(() => ['/nearby'].includes(route.path))
 </script>
 
 <template>
-  <n-config-provider :theme="darkTheme" :theme-overrides="themeOverrides">
+  <n-config-provider abstract :theme-overrides="themeOverrides">
   <n-message-provider placement="top">
   <n-dialog-provider>
   <header class="navbar">
@@ -112,10 +112,10 @@ const isFullWidthPage = computed(() => ['/nearby'].includes(route.path))
   position: sticky;
   top: 0;
   z-index: 100;
-  background: rgba(20, 18, 15, 0.85);
+  background: rgba(251, 252, 246, 0.85);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(236, 231, 221, 0.08);
+  border-bottom: 1px solid var(--line-color);
 }
 
 .logo-link {
@@ -193,7 +193,7 @@ nav {
 }
 
 .profile-link:hover {
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(50, 56, 42, 0.06);
 }
 
 .nav-avatar {
@@ -201,14 +201,14 @@ nav {
     height: 32px;
     border-radius: 50%;
     object-fit: cover;
-    border: 2px solid rgba(255, 255, 255, 0.2);
+    border: 2px solid var(--line-color);
 }
 
 .nav-avatar-placeholder {
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    background: rgba(236, 231, 221, 0.08);
+    background: #eef4e2;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -226,7 +226,7 @@ nav {
 .divider {
   width: 1px;
   height: 24px;
-  background: rgba(255,255,255,0.1);
+  background: var(--line-color);
 }
 
 .container {
@@ -262,7 +262,7 @@ nav {
   font-size: 0.7rem;
   letter-spacing: 0.25em;
   margin-top: auto;
-  border-top: 1px solid rgba(236, 231, 221, 0.08);
+  border-top: 1px solid var(--line-color);
 }
 
 .visit-badge {
@@ -276,7 +276,7 @@ nav {
   padding: 8px 16px;
   background: var(--card-bg);
   backdrop-filter: blur(8px);
-  border-radius: 2px;
+  border-radius: 999px;
   font-size: 0.85rem;
   color: var(--text-muted);
   border: var(--glass-border);
@@ -288,7 +288,7 @@ nav {
 .visit-badge:hover,
 .visit-badge.expanded {
   color: var(--text-main);
-  border-color: rgba(201, 165, 92, 0.4);
+  border-color: var(--primary-color);
 }
 
 .visit-text {

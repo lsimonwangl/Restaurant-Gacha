@@ -200,8 +200,8 @@ const deleteAccount = async () => {
 .glass-panel {
     background: var(--card-bg);
     backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 16px;
+    border: 1px solid var(--line-color);
+    border-radius: 24px;
     padding: 2rem;
     color: var(--text-main, #f8fafc);
 }
@@ -218,15 +218,15 @@ h2, h3 {
 }
 
 .alert.success {
-    background: rgba(34, 197, 94, 0.2);
+    background: rgba(111, 156, 70, 0.15);
     color: var(--success-color);
-    border: 1px solid rgba(34, 197, 94, 0.3);
+    border: 1px solid rgba(111, 156, 70, 0.3);
 }
 
 .alert.error {
-    background: rgba(239, 68, 68, 0.2);
-    color: #fca5a5;
-    border: 1px solid rgba(239, 68, 68, 0.3);
+    background: rgba(201, 105, 92, 0.2);
+    color: #a8503f;
+    border: 1px solid rgba(201, 105, 92, 0.3);
 }
 
 /* Avatar Section */
@@ -242,8 +242,8 @@ h2, h3 {
     height: 120px;
     border-radius: 50%;
     overflow: hidden;
-    border: 3px solid rgba(255, 255, 255, 0.2);
-    background: rgba(0, 0, 0, 0.2);
+    border: 3px solid var(--line-color);
+    background: #eef4e2;
 }
 
 .avatar-preview img {
@@ -273,8 +273,8 @@ h2, h3 {
 }
 
 .tabs button.active {
-    color: white;
-    border-bottom-color: #7a9cc0;
+    color: var(--text-main);
+    border-bottom-color: var(--primary-color);
 }
 
 /* Forms */
@@ -290,7 +290,7 @@ h2, h3 {
 
 /* Required field asterisk */
 .required-asterisk {
-    color: #ef4444; /* red-500 */
+    color: #c9695c; /* red-500 */
     margin-left: 4px;
 }
 
@@ -300,57 +300,57 @@ input[type="file"] {
     width: 100%;
     padding: 0.75rem;
     border-radius: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    background: rgba(0, 0, 0, 0.3);
-    color: white;
+    border: 1px solid var(--line-color);
+    background: #ffffff;
+    color: var(--text-main);
     font-size: 1rem;
 }
 
 /* Buttons */
 .btn-primary {
-    background: #7a9cc0;
+    background: var(--primary-color);
     color: white;
     border: none;
     padding: 0.75rem 1.5rem;
-    border-radius: 8px;
+    border-radius: 999px;
     cursor: pointer;
     font-weight: 600;
     width: 100%;
 }
 
 .btn-secondary {
-    background: rgba(255, 255, 255, 0.1);
-    color: white;
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: #eef4e2;
+    color: var(--text-main);
+    border: 1px solid var(--line-color);
     padding: 0.75rem 1.5rem;
-    border-radius: 8px;
+    border-radius: 999px;
     cursor: pointer;
     width: 100%;
 }
 
 .danger-card {
-    border-color: rgba(239, 68, 68, 0.3);
+    border-color: rgba(201, 105, 92, 0.3);
 }
 
 .danger-card h3 {
-    color: #fca5a5;
+    color: #a8503f;
 }
 
 .btn-danger {
-    background: rgba(239, 68, 68, 0.2);
-    color: #fca5a5;
-    border: 1px solid rgba(239, 68, 68, 0.3);
+    background: rgba(201, 105, 92, 0.2);
+    color: #a8503f;
+    border: 1px solid rgba(201, 105, 92, 0.3);
     padding: 0.75rem;
-    border-radius: 8px;
+    border-radius: 999px;
     cursor: pointer;
 }
 
 .btn-danger-confirm {
-    background: #ef4444;
+    background: #c9695c;
     color: white;
     border: none;
     padding: 0.5rem 1rem;
-    border-radius: 6px;
+    border-radius: 999px;
     cursor: pointer;
 }
 
@@ -364,7 +364,7 @@ input[type="file"] {
 
 .delete-confirm {
     margin-top: 1rem;
-    background: rgba(0, 0, 0, 0.3);
+    background: rgba(50, 56, 42, 0.05);
     padding: 1rem;
     border-radius: 8px;
 }

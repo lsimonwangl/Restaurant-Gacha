@@ -83,7 +83,7 @@ const handleRegister = async () => {
 }
 
 .required-asterisk {
-  color: #ef4444;
+  color: #c9695c;
   margin-left: 4px;
 }
 </style>

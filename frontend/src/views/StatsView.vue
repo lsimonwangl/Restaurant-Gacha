@@ -146,8 +146,8 @@ onMounted(() => {
 .glass-panel {
     background: var(--card-bg);
     backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 16px;
+    border: 1px solid var(--line-color);
+    border-radius: 24px;
     padding: 1.5rem;
 }
 
@@ -178,7 +178,7 @@ onMounted(() => {
     justify-content: space-between; /* Push value to top/center, label to bottom */
     gap: 0.5rem;
     padding: 1.5rem 0.5rem;
-    background: rgba(255, 255, 255, 0.03);
+    background: rgba(50, 56, 42, 0.03);
     border-radius: 12px;
     height: 100%;
     min-height: 120px; /* Ensure a consistent minimum height */
@@ -226,8 +226,8 @@ onMounted(() => {
 }
 
 .group-select {
-    background: rgba(0, 0, 0, 0.3);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: #ffffff;
+    border: 1px solid var(--line-color);
     color: var(--text-main);
     padding: 0.3rem 0.6rem;
     border-radius: 6px;
