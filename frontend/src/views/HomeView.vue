@@ -473,8 +473,8 @@ onMounted(async () => {
 }
 
 .rarity-tag.common { background: rgba(163, 155, 141, 0.95); }
-.rarity-tag.rare { background: rgba(122, 156, 192, 0.95); }
-.rarity-tag.epic { background: rgba(165, 138, 192, 0.95); }
+.rarity-tag.rare { background: rgba(122, 156, 192, 0.95); box-shadow: 0 0 12px rgba(122, 156, 192, 0.6); }
+.rarity-tag.epic { background: rgba(165, 138, 192, 0.95); box-shadow: 0 0 14px rgba(165, 138, 192, 0.7); }
 .rarity-tag.legend {
     background: linear-gradient(135deg, #e3b52e 0%, #c1901c 100%);
     box-shadow: 0 2px 10px rgba(222, 172, 35, 0.5);

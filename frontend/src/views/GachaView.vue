@@ -192,8 +192,8 @@ const draw = async () => {
 
 /* Rarity Styles */
 .card-back.common { border-color: var(--text-muted); box-shadow: 0 0 30px rgba(163, 155, 141, 0.2); }
-.card-back.rare { border-color: #7a9cc0; box-shadow: 0 0 40px rgba(122, 156, 192, 0.4); }
-.card-back.epic { border-color: #c084fc; box-shadow: 0 0 50px rgba(192, 132, 252, 0.6); }
+.card-back.rare { border-color: #7a9cc0; box-shadow: 0 0 30px rgba(122, 156, 192, 0.65), 0 0 70px rgba(122, 156, 192, 0.35); }
+.card-back.epic { border-color: #c084fc; box-shadow: 0 0 36px rgba(192, 132, 252, 0.75), 0 0 90px rgba(192, 132, 252, 0.4); }
 
 /* Legend Style */
 .card-back.legend {

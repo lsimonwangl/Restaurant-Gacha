@@ -128,11 +128,29 @@ const handleExpand = (event) => {
     border-color: rgba(50, 56, 42, 0.12);
 }
 
+/* 稀有度常駐光暈：淺色底上用彩色 halo 呈現等級感 */
+.dish-card.rare {
+    border-color: rgba(122, 156, 192, 0.55);
+    box-shadow: 0 0 14px rgba(122, 156, 192, 0.35);
+}
+.dish-card.epic {
+    border-color: rgba(165, 138, 192, 0.65);
+    box-shadow: 0 0 20px rgba(165, 138, 192, 0.45);
+}
+.dish-card.legend {
+    border-color: rgba(222, 172, 35, 0.8);
+    animation: legend-pulse 2.6s ease-in-out infinite;
+}
+@keyframes legend-pulse {
+    0%, 100% { box-shadow: 0 0 16px rgba(222, 172, 35, 0.4); }
+    50% { box-shadow: 0 0 34px rgba(222, 172, 35, 0.75); }
+}
+
 /* Rarity Borders/Glows on Hover */
 .dish-card.common:hover { border-color: #8a8377; }
-.dish-card.rare:hover { box-shadow: 0 12px 24px -4px rgba(122, 156, 192, 0.3); border-color: #7a9cc0; }
-.dish-card.epic:hover { box-shadow: 0 12px 24px -4px rgba(165, 138, 192, 0.4); border-color: #a58ac0; }
-.dish-card.legend:hover { box-shadow: 0 12px 24px -4px rgba(222, 172, 35, 0.5); border-color: #deac23; }
+.dish-card.rare:hover { box-shadow: 0 0 22px rgba(122, 156, 192, 0.55), 0 12px 24px -4px rgba(122, 156, 192, 0.3); border-color: #7a9cc0; }
+.dish-card.epic:hover { box-shadow: 0 0 28px rgba(165, 138, 192, 0.65), 0 12px 24px -4px rgba(165, 138, 192, 0.4); border-color: #a58ac0; }
+.dish-card.legend:hover { box-shadow: 0 0 40px rgba(222, 172, 35, 0.85), 0 12px 24px -4px rgba(222, 172, 35, 0.5); border-color: #deac23; animation: none; }
 
 
 .card-img {
