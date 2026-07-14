@@ -19,7 +19,10 @@ services:
       - web-network
 
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      args:
+        VITE_GOOGLE_MAPS_API_KEY: ${VITE_GOOGLE_MAPS_API_KEY:-}
     image: ${DOCKER_USERNAME}/gacha-frontend:latest
     container_name: gacha-frontend
     restart: always
