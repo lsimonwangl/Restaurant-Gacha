@@ -65,13 +65,15 @@ const draw = async () => {
       </n-button>
 
       <div v-if="error" class="error-msg">{{ error }}</div>
+      <p v-if="result" class="remaining-note">剩餘次數：{{ result.remaining }}</p>
     </div>
 
-    <div class="result-area" v-if="result || loading">
+    <!-- 卡片舞台：未抽時顯示牌背待機，抽中翻面 -->
+    <div class="result-area">
       <div class="card" :class="{ 'is-flipped': result }">
         <div class="card-face card-front">
            <div class="card-content">
-             
+
            </div>
         </div>
         <div class="card-face card-back" :class="result?.rarity_rolled">
@@ -83,30 +85,34 @@ const draw = async () => {
            </div>
         </div>
       </div>
-      
-      </div>
-
-     <div v-if="result" style="text-align: center; margin-top: 1rem;">
-        <p>剩餘次數: {{ result.remaining }}</p>
-     </div>
+    </div>
   </div>
 </template>
 
 <style scoped>
+/* 左面板右卡片的雙欄舞台，單屏不捲動；窄螢幕自動換行 */
 .gacha-container {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 3rem;
-  padding: 2rem 0;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: clamp(2rem, 5vw, 4.5rem);
+  padding: 1rem 0;
+  min-height: calc(100vh - 240px);
 }
 
 .control-panel {
   width: 100%;
-  max-width: 500px;
-  padding: 3rem 2rem;
+  max-width: 380px;
+  padding: 2.5rem 2rem;
   text-align: center;
   background: var(--card-soft);
+}
+
+.remaining-note {
+  margin: 1.25rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
 }
 
 .draw-btn {
@@ -136,10 +142,9 @@ const draw = async () => {
 .result-area {
   perspective: 1200px;
   width: 320px;
-  height: 480px;
+  height: min(470px, 64vh);
   position: relative;
   max-width: 90vw; /* Responsive width */
-  max-height: 80vh; /* Responsive height */
 }
 
 .card {
