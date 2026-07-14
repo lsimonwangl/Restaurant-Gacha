@@ -652,6 +652,11 @@ const searchRestaurants = async () => {
             query: searchQuery.value,
             type: 'restaurant'
         }
+        // 以使用者位置為中心，讓 Google 優先回傳鄰近結果
+        if (userLocation.value) {
+            request.location = new window.google.maps.LatLng(userLocation.value.lat, userLocation.value.lng)
+            request.radius = 5000
+        }
         placesService.textSearch(request, (results, status) => {
             if (status === window.google.maps.places.PlacesServiceStatus.OK) {
                 console.log('Found ' + results.length + ' results')
@@ -668,6 +673,8 @@ const searchRestaurants = async () => {
                     }
                     return { ...result, distance: null }
                 })
+                // 依距離由近到遠排序，沒有座標的排最後
+                resultsWithDistance.sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity))
                 searchResults.value = resultsWithDistance
             } else {
                 console.warn('Search status:', status)
@@ -684,6 +691,7 @@ const searchRestaurants = async () => {
 const selectPlace = async (place) => {
     try {
         console.log('Selecting place:', place)
+        createFormExpanded.value = true
         newDish.value.name = place.name || ''
         newDish.value.address = place.formatted_address || place.name || ''
         newDish.value.place_id = place.place_id || null // 儲存 place_id
@@ -710,12 +718,16 @@ const selectPlace = async (place) => {
 }
 
 // Initialize PlacesService when create modal opens
+// 漸進式表單：選到搜尋結果或點「手動輸入」才展開
+const createFormExpanded = ref(false)
+
 watch(showCreateDish, async (val) => {
     if (val) {
         await nextTick()
         initPlacesService()
         searchQuery.value = ''
         searchResults.value = []
+        createFormExpanded.value = false
     }
 })
 
@@ -1070,54 +1082,69 @@ fetchGroups()
     
     <!-- Create Dish Modal -->
     <div v-if="showCreateDish" class="modal-overlay">
-      <div class="glass-panel modal">
-        <h3>新增餐廳</h3>
-        
-        <!-- Google Places Search -->
-        <div class="search-section">
-          <label>搜尋餐廳</label>
-          <div style="display: flex; gap: 0.5rem;">
-            <input v-model="searchQuery" placeholder="輸入餐廳名稱" class="input-field" style="flex: 1;">
-            <button class="btn-primary" @click="searchRestaurants" :disabled="searching">
-              {{ searching ? '搜尋中...' : '搜尋' }}
-            </button>
-          </div>
-          
-          <!-- Search Results List -->
-          <div v-if="searchResults.length > 0" class="search-results">
-            <div v-for="(result, idx) in searchResults" :key="idx" class="search-result-item" @click="selectPlace(result)">
-              <div style="font-weight: bold;">{{ result.name }}</div>
-              <div style="font-size: 0.85rem; color: var(--text-muted);">{{ result.formatted_address }}</div>
-              <div v-if="result.distance !== null" style="font-size: 0.8rem; color: var(--accent); font-weight: 500;">{{ result.distance }} km</div>
+      <div class="glass-panel modal" :class="{ 'modal-split': newDish.lat && newDish.lng }">
+        <div class="modal-form">
+          <h3>新增餐廳</h3>
+
+          <!-- 主路徑：Google Places 搜尋 -->
+          <div class="search-section">
+            <label>搜尋餐廳</label>
+            <div style="display: flex; gap: 0.5rem;">
+              <input v-model="searchQuery" placeholder="輸入餐廳名稱" class="input-field" style="flex: 1;" @keyup.enter="searchRestaurants">
+              <button class="btn-primary" @click="searchRestaurants" :disabled="searching">
+                {{ searching ? '搜尋中...' : '搜尋' }}
+              </button>
+            </div>
+
+            <!-- Search Results List -->
+            <div v-if="searchResults.length > 0" class="search-results">
+              <div v-for="(result, idx) in searchResults" :key="idx" class="search-result-item" :class="{ selected: newDish.place_id && result.place_id === newDish.place_id }" @click="selectPlace(result)">
+                <div style="font-weight: bold;">{{ result.name }}</div>
+                <div style="font-size: 0.85rem; color: var(--text-muted);">{{ result.formatted_address }}</div>
+                <div v-if="result.distance !== null" style="font-size: 0.8rem; color: var(--primary-strong); font-weight: 500;">{{ result.distance }} km</div>
+              </div>
             </div>
           </div>
-        </div>
-        
-        <hr style="border: none; border-top: 1px solid rgba(255,255,255,0.1); margin: 1rem 0;">
-        
-                <div class="form-group">
-                    <label>餐廳名稱 <span class="required-asterisk">*</span></label>
-                    <input v-model="newDish.name" placeholder="餐廳名稱" class="input-field">
-                </div>
-                <input v-model="newDish.description" placeholder="描述" class="input-field">
-        <div style="display: flex; gap: 0.5rem;">
-          <input v-model="newDish.address" @input="onCreateAddressInput" placeholder="地址（搜尋後會自動填入，可手動修改）" class="input-field" style="flex: 1;">
-          <button class="btn-primary" @click="geocodeAddress(newDish.address)" style="white-space: normal; line-height: 1.3; padding: 0.5rem 0.8rem;">
-            定位<br><span style="font-size: 0.8em;">顯示地圖</span>
+
+          <!-- 次路徑：手動輸入（預設收合） -->
+          <button v-if="!createFormExpanded" class="manual-toggle" @click="createFormExpanded = true">
+            找不到餐廳？手動輸入 ▾
           </button>
+
+          <!-- 表單：選到結果或手動模式才展開 -->
+          <template v-if="createFormExpanded">
+            <div class="form-group">
+                <label>餐廳名稱 <span class="required-asterisk">*</span></label>
+                <input v-model="newDish.name" placeholder="餐廳名稱" class="input-field">
+            </div>
+            <input v-model="newDish.description" placeholder="描述" class="input-field">
+            <div style="display: flex; gap: 0.5rem; align-items: flex-start;">
+              <input v-model="newDish.address" @input="onCreateAddressInput" placeholder="地址" class="input-field" style="flex: 1;">
+              <span v-if="newDish.lat && newDish.lng" class="geo-badge">已定位</span>
+              <button v-else class="btn-primary" @click="geocodeAddress(newDish.address)" style="white-space: nowrap; padding: 0.5rem 1.1rem;">
+                定位
+              </button>
+            </div>
+
+            <!-- File Upload -->
+            <div class="file-upload-group">
+                <label>餐廳圖片{{ selectedFile ? '（已選）' : '' }}:</label>
+                <input type="file" @change="handleFileUpload" accept="image/*" class="input-field file-input">
+                <small v-if="selectedFile" style="color: var(--primary-color);">{{ selectedFile.name }}</small>
+            </div>
+
+            <n-select v-model:value="newDish.rarity" :options="rarityOptions" style="margin-bottom: 1rem;" />
+          </template>
+
+          <div class="modal-actions">
+             <n-button v-if="createFormExpanded" type="primary" :loading="uploading" @click="createDish">建立</n-button>
+             <n-button @click="showCreateDish = false">取消</n-button>
+          </div>
         </div>
 
-        <!-- File Upload -->
-        <div class="file-upload-group">
-            <label>餐廳圖片{{ selectedFile ? '（已選）' : '' }}:</label>
-            <input type="file" @change="handleFileUpload" accept="image/*" class="input-field file-input">
-            <small v-if="selectedFile" style="color: var(--primary-color);">{{ selectedFile.name }}</small>
-        </div>
-
-        <n-select v-model:value="newDish.rarity" :options="rarityOptions" style="margin-bottom: 1rem;" />
-        <div class="modal-actions">
-           <n-button type="primary" :loading="uploading" @click="createDish">建立</n-button>
-           <n-button @click="showCreateDish = false">取消</n-button>
+        <!-- 右側：選到餐廳後展開的地圖 -->
+        <div v-if="newDish.lat && newDish.lng" class="modal-map">
+          <iframe :src="`https://www.google.com/maps?q=${newDish.lat},${newDish.lng}&z=16&output=embed`" title="地圖預覽"></iframe>
         </div>
       </div>
     </div>
@@ -1169,13 +1196,14 @@ fetchGroups()
             定位<br><span style="font-size: 0.8em;">顯示地圖</span>
           </button>
         </div>
+        <iframe v-if="editDishData.lat && editDishData.lng" class="mini-map" :src="`https://www.google.com/maps?q=${editDishData.lat},${editDishData.lng}&z=16&output=embed`" title="地圖預覽"></iframe>
         <button class="btn-secondary" @click="refetchPlaceId" style="width: 100%;">重新搜尋餐廳資訊（恢復評分、電話等）</button>
         
         <!-- Edit Search Results List -->
-        <div v-if="editSearchResults.length > 0" style="border: 2px solid var(--primary-color); background: rgba(0,0,0,0.3); padding: 1rem; border-radius: 8px; margin: 1rem 0;">
+        <div v-if="editSearchResults.length > 0" style="border: 2px solid var(--primary-color); background: rgba(50, 56, 42, 0.05); padding: 1rem; border-radius: 14px; margin: 1rem 0;">
           <div style="font-weight: bold; margin-bottom: 0.5rem; color: var(--primary-color); font-size: 1.1rem;">選擇正確的餐廳 (共 {{ editSearchResults.length }} 家)：</div>
           <div style="max-height: 400px; overflow-y: auto; padding-right: 0.5rem;">
-            <div v-for="(result, idx) in editSearchResults" :key="idx" @click="selectEditPlace(result)" style="cursor: pointer; padding: 1rem; background: rgba(255,255,255,0.08); border-radius: 6px; margin-bottom: 0.8rem; border: 1px solid rgba(255,255,255,0.2); transition: all 0.2s; min-height: 60px;">
+            <div v-for="(result, idx) in editSearchResults" :key="idx" @click="selectEditPlace(result)" style="cursor: pointer; padding: 1rem; background: rgba(50, 56, 42, 0.05); border-radius: 14px; margin-bottom: 0.8rem; border: 1px solid rgba(50, 56, 42, 0.12); transition: all 0.2s; min-height: 60px;">
               <div style="font-weight: bold; font-size: 1rem; margin-bottom: 0.3rem;">{{ result.name }}</div>
               <div style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 0.2rem;">{{ result.formatted_address }}</div>
               <div v-if="result.rating" style="font-size: 0.85rem; color: var(--accent);">★ {{ result.rating }} ({{ result.user_ratings_total }} 則評論)</div>
@@ -1254,9 +1282,9 @@ fetchGroups()
     background: var(--card-bg);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 16px;
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(50, 56, 42, 0.08);
+    border-radius: 24px;
+    box-shadow: 0 20px 25px -5px rgba(60, 80, 30, 0.12);
     z-index: 0;
 }
 
@@ -1269,7 +1297,7 @@ fetchGroups()
     position: fixed !important; /* Force Viewport */
     inset: 0;
     z-index: 140; /* Below info-panel (150) */
-    background: rgba(0,0,0,0.7); 
+    background: rgba(50, 56, 42, 0.45); 
     backdrop-filter: blur(5px);
     cursor: default;
 }
@@ -1281,9 +1309,9 @@ fetchGroups()
 }
 
 .actions {
-    background: rgba(0,0,0,0.2);
+    background: rgba(50, 56, 42, 0.05);
     padding: 1rem;
-    border-radius: 8px;
+    border-radius: 14px;
     margin-bottom: 2rem;
 }
 
@@ -1313,7 +1341,7 @@ fetchGroups()
   position: fixed;
   top: 0; left: 0;
   width: 100%; height: 100%;
-  background: rgba(0,0,0,0.8);
+  background: rgba(50, 56, 42, 0.5);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
@@ -1329,7 +1357,7 @@ fetchGroups()
   display: flex;
   flex-direction: column;
   gap: 1.2rem;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 25px 50px -12px rgba(50, 56, 42, 0.45);
   max-height: 90vh; /* Limit height to 90% of viewport */
   overflow-y: auto; /* Enable vertical scrolling */
 }
@@ -1341,6 +1369,99 @@ fetchGroups()
   margin-top: 1.5rem;
 }
 
+/* 雙欄 modal：選到餐廳後展開成左表單、右地圖（比例同 info-panel：45% / 55%） */
+.modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  min-width: 0;
+}
+
+.modal-split {
+  max-width: 1000px;
+  width: 92%;
+  height: min(650px, 88vh);
+  max-height: none;
+  padding: 0;
+  gap: 0;
+  flex-direction: row;
+  overflow: hidden;
+}
+
+.modal-split .modal-form {
+  flex: 0 0 45%;
+  padding: 2rem 2.2rem;
+  overflow-y: auto;
+}
+
+.modal-map {
+  flex: 1;
+  position: relative;
+  background: var(--card-soft);
+  border-left: 1px solid var(--line-color);
+}
+
+.modal-map iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.search-result-item.selected {
+  background: rgba(111, 156, 70, 0.12);
+  box-shadow: inset 3px 0 0 var(--primary-color);
+}
+
+.manual-toggle {
+  background: none;
+  border: none;
+  padding: 0;
+  align-self: flex-start;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-family: var(--font-main);
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.manual-toggle:hover {
+  color: var(--primary-strong);
+}
+
+.geo-badge {
+  flex: none;
+  padding: 0.55rem 1.1rem;
+  border-radius: 999px;
+  background: rgba(111, 156, 70, 0.15);
+  color: var(--primary-strong);
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .modal-split {
+    flex-direction: column;
+    height: auto;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .modal-split .modal-form {
+    flex: none;
+    overflow-y: visible;
+  }
+
+  .modal-map {
+    min-height: 240px;
+    flex: none;
+    border-left: none;
+    border-top: 1px solid var(--line-color);
+  }
+}
+
 .form-group {
     margin-bottom: 1.2rem;
 }
@@ -1348,12 +1469,12 @@ fetchGroups()
 .form-group label {
     display: block;
     margin-bottom: 0.4rem;
-    color: var(--text-muted, #cbd5e1);
+    color: var(--text-muted, #8a917c);
     font-size: 0.95rem;
 }
 
 .required-asterisk {
-    color: #ef4444;
+    color: #c9695c;
     margin-left: 4px;
 }
 
@@ -1361,31 +1482,31 @@ fetchGroups()
   padding: 0.4rem 0.8rem;
   font-size: 0.85rem;
   background: transparent;
-  border: 1px solid rgba(255,255,255,0.2);
+  border: 1px solid rgba(50, 56, 42, 0.12);
   color: var(--text-muted);
   cursor: pointer;
-  border-radius: 6px;
+  border-radius: 999px;
   transition: all 0.2s;
 }
 .btn-small:hover {
-  background: rgba(255,255,255,0.1);
+  background: rgba(50, 56, 42, 0.08);
   color: var(--text-main);
-  border-color: rgba(255,255,255,0.4);
+  border-color: rgba(50, 56, 42, 0.2);
 }
 
 .btn-danger:hover {
-    background: rgba(239, 68, 68, 0.1);
-    border-color: #ef4444;
+    background: rgba(201, 105, 92, 0.1);
+    border-color: #c9695c;
     color: var(--text-muted);
 }
 
 .btn-highlight {
-    border-color: #dbb96f;
-    color: #dbb96f;
+    border-color: #5f8a3f;
+    color: #5f8a3f;
 }
 .btn-highlight:hover {
-    background: rgba(250, 204, 21, 0.1);
-    color: #fde047;
+    background: rgba(111, 156, 70, 0.12);
+    color: #5f8a3f;
 }
 
 /* Manage Groups List */
@@ -1402,9 +1523,9 @@ fetchGroups()
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: rgba(255,255,255,0.05);
+    background: rgba(50, 56, 42, 0.04);
     padding: 0.8rem 1rem;
-    border-radius: 8px;
+    border-radius: 14px;
     gap: 1rem;
 }
 
@@ -1422,18 +1543,18 @@ fetchGroups()
 }
 
 .btn-active {
-    border-color: #10b981;
-    color: #10b981;
-    background: rgba(16, 185, 129, 0.1);
+    border-color: #5f8a3f;
+    color: #5f8a3f;
+    background: rgba(111, 156, 70, 0.12);
 }
 
 .click-outside-overlay {
     position: absolute; /* Changed from fixed */
     inset: 0; /* Cover the parent glass-panel */
     z-index: 50;
-    background: rgba(0,0,0,0.4); 
+    background: rgba(50, 56, 42, 0.25); 
     backdrop-filter: blur(4px); /* Slightly reduced blur for localized effect */
-    border-radius: 16px; /* Match panel radius */
+    border-radius: 24px; /* Match panel radius */
     cursor: default;
     animation: fadeIn 0.3s ease;
 }
@@ -1456,7 +1577,7 @@ fetchGroups()
     flex-wrap: wrap;
     /* Removed width: 100% and border to let it flow next to buttons */
     padding-left: 1rem; /* Add visual separation */
-    border-left: 1px solid rgba(255,255,255,0.2); /* Vertical divider */
+    border-left: 1px solid rgba(50, 56, 42, 0.12); /* Vertical divider */
     /* REMOVED fixed height to allow wrapping content */
     margin-left: 0.5rem;
 }
@@ -1472,7 +1593,7 @@ fetchGroups()
 
 .group-tag-display {
     padding: 0.2rem 0.8rem;
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(50, 56, 42, 0.08);
     border-radius: 20px;
     font-size: 0.85rem;
     cursor: pointer;
@@ -1481,7 +1602,7 @@ fetchGroups()
 }
 
 .group-tag-display:hover {
-    background: rgba(255, 255, 255, 0.2);
+    background: rgba(50, 56, 42, 0.12);
 }
 
 .group-tag-display.active {
@@ -1494,7 +1615,7 @@ fetchGroups()
 .search-section {
     margin-bottom: 1.5rem;
     padding-bottom: 1rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    border-bottom: 1px solid rgba(50, 56, 42, 0.08);
 }
 
 .search-section label {
@@ -1507,14 +1628,14 @@ fetchGroups()
     margin-top: 0.8rem;
     max-height: 250px;
     overflow-y: auto;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 8px;
-    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(50, 56, 42, 0.12);
+    border-radius: 14px;
+    background: rgba(50, 56, 42, 0.06);
 }
 
 .search-result-item {
     padding: 0.8rem 1rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    border-bottom: 1px solid rgba(50, 56, 42, 0.08);
     cursor: pointer;
     transition: background 0.2s;
 }
@@ -1524,7 +1645,7 @@ fetchGroups()
 }
 
 .search-result-item:hover {
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(50, 56, 42, 0.08);
 }
 
 .info-panel {
@@ -1535,9 +1656,9 @@ fetchGroups()
     width: 1000px;
     height: 650px;
     background: var(--card-bg);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 16px;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(50, 56, 42, 0.08);
+    border-radius: 24px;
+    box-shadow: 0 25px 50px -12px rgba(60, 80, 30, 0.22);
     z-index: 150;
     display: flex;
     flex-direction: column;
@@ -1548,8 +1669,8 @@ fetchGroups()
     position: absolute;
     top: 12px;
     right: 12px;
-    background: rgba(0, 0, 0, 0.5);
-    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(50, 56, 42, 0.45);
+    border: 1px solid rgba(50, 56, 42, 0.12);
     border-radius: 50%;
     width: 32px;
     height: 32px;
@@ -1563,7 +1684,7 @@ fetchGroups()
 }
 
 .info-close:hover {
-    background: rgba(0, 0, 0, 0.7);
+    background: rgba(50, 56, 42, 0.6);
     color: white;
 }
 
@@ -1577,7 +1698,7 @@ fetchGroups()
     flex: 0 0 45%;
     padding: 1.5rem;
     overflow-y: auto;
-    border-right: 1px solid rgba(255, 255, 255, 0.1);
+    border-right: 1px solid rgba(50, 56, 42, 0.08);
     max-height: 650px;
 }
 
@@ -1598,7 +1719,7 @@ fetchGroups()
     height: 260px;
     border-radius: 12px;
     overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(50, 56, 42, 0.08);
     margin-bottom: 1rem;
 }
 
@@ -1612,12 +1733,12 @@ fetchGroups()
     width: 100%;
     height: 260px;
     border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(50, 56, 42, 0.08);
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 64px;
-    background: rgba(255, 255, 255, 0.05);
+    background: rgba(50, 56, 42, 0.04);
     margin-bottom: 1rem;
 }
 
@@ -1636,7 +1757,7 @@ fetchGroups()
 .stars {
     font-size: 1rem;
     font-weight: 600;
-    color: #fbbf24;
+    color: #d99a2b;
 }
 
 .review-count {
@@ -1670,7 +1791,7 @@ fetchGroups()
 .info-hours {
     margin-top: 1rem;
     padding-top: 1rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    border-top: 1px solid rgba(50, 56, 42, 0.08);
 }
 
 .hours-title {
@@ -1690,6 +1811,14 @@ fetchGroups()
     color: var(--text-muted);
     margin: 0.25rem 0;
     padding: 0.2rem 0;
+}
+
+.mini-map {
+    width: 100%;
+    height: 200px;
+    border: 1px solid var(--line-color);
+    border-radius: 14px;
+    flex: none;
 }
 
 .info-map {
