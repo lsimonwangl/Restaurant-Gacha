@@ -6,7 +6,7 @@
 
 1.  **本機**：`docker compose build` -> `docker compose push`
 2.  **EC2**：`docker compose pull` -> `docker compose up -d`
-3.  **資料庫更新**：`docker exec ... node migrate_local.js`
+3.  **資料庫更新**：執行 `database/migrations/` 內的 SQL（見步驟 3）
 
 ---
 
@@ -56,14 +56,15 @@ docker compose -f docker-compose.hub.yml up -d
 ```
 
 ### 步驟 3: [重要] 資料庫結構更新 (Migration)
-因為我們**不刪除**資料庫檔案 (保留舊資料)，所以必須手動執行腳本來更新資料庫結構 (例如新增 `is_public` 欄位)。
+因為我們**不刪除**資料庫檔案 (保留舊資料)，升級版本時必須手動執行
+`database/migrations/` 目錄裡尚未跑過的 SQL 來更新資料庫結構。
 
-執行以下指令，直接命令後端容器執行更新腳本：
 ```bash
-# 注意：gacha-backend 是容器名稱
-docker exec -it gacha-backend node migrate_local.js
+# 注意：gacha-mysql 是容器名稱，密碼帶入 .env 的 DB_PASSWORD
+docker exec -i gacha-mysql mysql -uroot -p"你的DB密碼" restaurant_gacha \
+  < database/migrations/2026-07-widen-url-columns.sql
 ```
-如果看到 `Migration completed successfully!` 即代表成功。
+沒有輸出即代表成功（可用 `SHOW COLUMNS FROM dishes;` 確認欄位型別）。
 
 ---
 
