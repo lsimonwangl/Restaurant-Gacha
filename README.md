@@ -105,4 +105,4 @@ docker exec -it gacha-backend node scripts/init_db.js
 ---
 
 ## 📝 License
-Copyright © 2025 Restaurant Gacha Team.
+Copyright © 2025-2026 Restaurant Gacha Team.
